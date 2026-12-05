@@ -24,7 +24,7 @@ footer{background:#0c0a09;color:#bdb8b0;padding:3rem 0 2rem;font-size:.92rem}
 footer .logo{color:#fff;display:inline-block;margin-bottom:.4rem}footer h4{color:#fff;margin:0 0 .6rem;font-size:.9rem}footer ul{list-style:none;margin:0;padding:0}footer li{margin:.3rem 0}footer a{text-decoration:none}footer a:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 [hidden]{display:none!important}
-.cvh{background:#0c0a09;color:#fff;padding:3.5rem 0 3rem}.cvh .eyebrow{color:#bdb8b0}.cvh h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 .3em}.cvh .lead{color:#d8d2c8;font-size:1.2rem;margin:0}
+.cvh{position:relative;overflow:hidden;background:#0c0a09;color:#fff;padding:3.5rem 0 3rem}.cvh .eyebrow{color:#bdb8b0}.cvh h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 .3em}.cvh .lead{color:#d8d2c8;font-size:1.2rem;margin:0}
 .co{position:relative;margin-bottom:2.2rem;padding-left:1.6rem;border-left:2px solid var(--line)}
 .co::before{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;border-radius:50%;background:var(--blue)}
 .co h3{font-size:1.5rem;margin:0 0 .6rem}
@@ -34,6 +34,7 @@ footer .logo{color:#fff;display:inline-block;margin-bottom:.4rem}footer h4{color
 .ev.up{border-color:var(--blue)}
 .evd{flex:none;width:64px;text-align:center;line-height:1.1}.evd b{display:block;font:700 1.8rem "Playfair Display",Georgia,serif}.evd span{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .ev h4{margin:0 0 .2rem;font:700 1.1rem Inter,system-ui,sans-serif}.ev .pl{color:var(--muted);font-size:.92rem}.ev p{margin:.3rem 0 .5rem}.ev .btn{padding:.4rem .9rem;font-size:.85rem;margin:0}
+.cvh>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cvh.hasbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d,#0006 65%,#0003)}.cvh>.wrap{position:relative;z-index:1}
 .sub2{margin:2rem 0 .8rem;font-size:1.2rem}
 .kons{display:grid;gap:2rem;align-items:start}@media(min-width:760px){.kons.hasimg{grid-template-columns:260px 1fr}}
 .kfoto{display:none}.kons.hasimg .kfoto{display:block}.kfoto img{width:100%;max-width:260px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px #0003}
@@ -60,7 +61,7 @@ dialog.box input{width:100%;font:inherit;border:1px solid var(--line);border-rad
 <header class="hd"><div class="wrap hdw"><a class="logo" href="index.html">DIAZ HARDIKA</a>
 <nav aria-label="Menu utama"><a href="index.html" aria-current="page">Beranda</a><a href="logika-positif.html">Logika Positif</a><a href="endless-war.html">Endless War</a><a href="kesatria.html">Kesatria</a><a href="index.html#tentang">Tentang</a></nav></div></header>
 <main>
-<section class="cvh"><div class="wrap"><p class="eyebrow">CV</p><h1>Pengalaman Kerja</h1><p class="lead" id="cv-tag">Trainer, Auditor, QC &amp; Marcom</p></div></section>
+<section class="cvh" id="cv-hero"><img class="bg" src="cv-banner.jpg" alt="" onload="this.parentNode.classList.add('hasbg')" onerror="this.remove()"><div class="wrap"><p class="eyebrow">CV</p><h1>Pengalaman Kerja</h1><p class="lead" id="cv-tag">Trainer, Auditor, QC &amp; Marcom</p></div></section>
 <section id="konsultan" class="sec alt"><div class="wrap kons" id="kons-wrap">
 <div class="kfoto"><img id="k-img" src="foto-profil.jpg" alt="Diaz Hardika" onload="document.getElementById('kons-wrap').classList.add('hasimg')" onerror="this.remove()"></div>
 <div><p class="eyebrow" style="color:var(--blue)">Konsultan &amp; Pembicara</p><h2>Ringkasan Konsultan</h2><div id="k-body"></div><div class="chips" id="k-chips"></div></div>
