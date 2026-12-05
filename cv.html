@@ -35,6 +35,12 @@ footer .logo{color:#fff;display:inline-block;margin-bottom:.4rem}footer h4{color
 .evd{flex:none;width:64px;text-align:center;line-height:1.1}.evd b{display:block;font:700 1.8rem "Playfair Display",Georgia,serif}.evd span{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .ev h4{margin:0 0 .2rem;font:700 1.1rem Inter,system-ui,sans-serif}.ev .pl{color:var(--muted);font-size:.92rem}.ev p{margin:.3rem 0 .5rem}.ev .btn{padding:.4rem .9rem;font-size:.85rem;margin:0}
 .sub2{margin:2rem 0 .8rem;font-size:1.2rem}
+.kons{display:grid;gap:2rem;align-items:start}@media(min-width:760px){.kons.hasimg{grid-template-columns:260px 1fr}}
+.kfoto{display:none}.kons.hasimg .kfoto{display:block}.kfoto img{width:100%;max-width:260px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px #0003}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.88rem}
+.tq{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:1.1rem 1.3rem;margin:0 0 1rem}
+.tq p{margin:0 0 .6rem;white-space:pre-line}.tq footer{background:none;color:var(--muted);padding:0;font-size:.92rem}.tq footer b{color:var(--ink)}
+.row textarea{font:inherit}
 .adm{position:fixed;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem;box-shadow:0 6px 18px #0004;max-width:calc(100vw - 2rem)}
 .adm .btn{padding:.4rem .9rem;font-size:.88rem;margin:0;cursor:pointer}button.btn{font-family:inherit;cursor:pointer}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem;margin-bottom:.8rem}
@@ -55,7 +61,13 @@ dialog.box input{width:100%;font:inherit;border:1px solid var(--line);border-rad
 <nav aria-label="Menu utama"><a href="index.html" aria-current="page">Beranda</a><a href="logika-positif.html">Logika Positif</a><a href="endless-war.html">Endless War</a><a href="kesatria.html">Kesatria</a><a href="index.html#tentang">Tentang</a></nav></div></header>
 <main>
 <section class="cvh"><div class="wrap"><p class="eyebrow">CV</p><h1>Pengalaman Kerja</h1><p class="lead" id="cv-tag">Trainer, Auditor, QC &amp; Marcom</p></div></section>
+<section id="konsultan" class="sec alt"><div class="wrap kons" id="kons-wrap">
+<div class="kfoto"><img id="k-img" src="foto-profil.jpg" alt="Diaz Hardika" onload="document.getElementById('kons-wrap').classList.add('hasimg')" onerror="this.remove()"></div>
+<div><p class="eyebrow" style="color:var(--blue)">Konsultan &amp; Pembicara</p><h2>Ringkasan Konsultan</h2><div id="k-body"></div><div class="chips" id="k-chips"></div></div>
+</div></section>
 <section id="pengalaman" class="sec"><div class="wrap"><div id="exp-list"></div></div></section>
+<section id="testimoni" class="sec alt"><div class="wrap"><h2>Testimoni</h2>
+<p style="color:var(--muted)">Kesan dari mereka yang pernah menggunakan jasa konsultasi dan pembicara saya.</p><div id="ts-list"></div></div></section>
 <section id="jadwal" class="sec alt"><div class="wrap">
 <h2>Jadwal Pembicara &amp; Event</h2>
 <p style="color:var(--muted)">Kegiatan saya sebagai pembicara, trainer, dan narasumber.</p>
@@ -75,15 +87,18 @@ const cfg={apiKey:"AIzaSyCeFURXeByDgD4Ei2LNElAPpbsY29So3xo",authDomain:"logikapo
 const $=id=>document.getElementById(id),V="https://www.gstatic.com/firebasejs/10.12.2/";
 const DEF_TAG="Trainer, Auditor, QC & Marcom";
 const DEF_EXP=[{"co": "Sinar Mas Selluler", "role": "Head MT", "per": "Jun 2026 – Sekarang", "pts": ["Membuat program pelatihan untuk team MT agar memahami setiap lini operasional dan penjualan bisnis.", "Memberikan saran terhadap isu-isu yang terjadi sehingga bersama-sama dengan manajemen agar membuat kebijaksanaan perusahaan yang lebih baik."]}, {"co": "Sinar Mas Selluler", "role": "Staff Marketing Komunikasi", "per": "Sep 2024 – Mei 2026", "pts": ["Melakukan kerjasama dengan Brand mengenai target, event, program, standarisasi operasional hingga publikasi di sosial media dan offsite.", "Melakukan kerjasama dengan Marketplace mengenai target, event, program, standarisasi operasional hingga publikasi di sosial media dan offsite.", "Melakukan kerjasama dengan Financing mengenai target, event, program, standarisasi operasional hingga publikasi di sosial media dan offsite.", "Mengembangkan system website, membership, database dan operasional perusahaan.", "Melakukan penjualan baik online di marketplace maupun B2B.", "Membuat desain produk dan katalog baik digunakan untuk marketplace maupun sosial media.", "Membuat program training dan pengembangan SOP bersama staff MT.", "Berfokus pada hubungan kerjasama dengan mitra yang ada, pengembangan web, dan support marketing di cabang."]}, {"co": "Auto Cargo", "role": "Head QC & Development Jawa Tengah", "per": "Sep 2022 – Jan 2024", "pts": ["Melakukan monitoring perjalanan paket dari awal pengambilan hingga pengiriman ke customer.", "Bekerjasama membuat mockup system ekspedisi.", "Melakukan training system dan SOP kepada seluruh cabang.", "Support penjualan B2B bersama dengan team marketing.", "Berfokus pada QC perjalanan paket, handling complain, pengembangan system, dan target paket."]}, {"co": "iDExpress", "role": "Head MT Jawa Tengah & DIY", "per": "Mar 2022 – Ags 2022", "pts": ["Melakukan monitoring kepada team MT yang ada di area masing-masing.", "Melakukan evaluasi dan promosi kepada team MT.", "Membuat Silabus, Materi hingga TNA untuk operasional cabang.", "Berfokus pada pelatihan dan pengembangan MT, pengembangan SOP, target cabang dan pengembangan SDM di cabang."]}, {"co": "iDExpress", "role": "MT Jawa Tengah & DIY", "per": "Sep 2021 – Feb 2022", "pts": ["Melakukan training kepada seluruh karyawan.", "Memastikan jalannya SOP di cabang.", "Melakukan evaluasi setiap cabang dan melaporkan kepada Owner.", "Berfokus pada pengembangan SDM di bagian administrasi, operasional dan kontrol paket."]}, {"co": "Yamaha Mataram Sakti", "role": "Auditor Jawa Tengah, DIY & Jawa Timur", "per": "Jan 2015 – Jul 2021", "pts": ["Melakukan audit kepada seluruh cabang dan Head Office.", "Membuat SOP.", "Membuat alur System Stock dan Penjualan.", "Membuat laporan ke penegak hukum dan persidangan jika ada penyelesaian pidana.", "Berfokus pada audit stock, penjualan, keuangan, promosi, asset, MPP sampai pengurusan BBN sepeda motor."]}, {"co": "Yamaha Mataram Sakti", "role": "Trainer Jawa Tengah & DIY", "per": "Sep 2014 – Des 2015", "pts": ["Melakukan training kepada admin baru di cabang.", "Melakukan backup pekerjaan jika ada admin yang off.", "Berfokus pada administrasi dan system dari penjualan, stock, keuangan, sampai pengurusan BBN sepeda motor."]}];
+const DEF_K="Saya melayani konsultasi di bidang operasional dan keuangan profesional, serta terbuka untuk bertukar pikiran sebagai pembicara, termasuk membedah teori hukum secara realistis maupun fantasi.\n\nSaya adalah pioner yang mengembangkan sistem berbasis Sheet to Apps back to Sheet (S-A-S): pencatatan data dalam dokumen, spreadsheet, atau Excel diubah menjadi aplikasi, lalu datanya dapat diolah kembali dalam bentuk sheet.";
 const clone=o=>JSON.parse(JSON.stringify(o));
 try{
 const {initializeApp,getApps,getApp}=await import(V+"firebase-app.js"),au=await import(V+"firebase-auth.js"),fs=await import(V+"firebase-firestore.js");
 const app=getApps().length?getApp():initializeApp(cfg),auth=au.getAuth(app),db=fs.getFirestore(app);
-const expRef=fs.doc(db,"captions","cv-pengalaman"),evRef=fs.doc(db,"captions","cv-jadwal");
+const expRef=fs.doc(db,"captions","cv-pengalaman"),evRef=fs.doc(db,"captions","cv-jadwal"),konsRef=fs.doc(db,"captions","cv-konsultan"),tesRef=fs.doc(db,"captions","cv-testimoni");
 const lang=()=>document.documentElement.lang==="en"?"en-US":"id-ID";
 const normE=a=>JSON.stringify(a.map(x=>({co:(x.co||"").trim(),role:(x.role||"").trim(),per:(x.per||"").trim(),pts:(x.pts||[]).map(p=>String(p).trim()).filter(Boolean)})).filter(x=>x.co||x.role||x.per||x.pts.length));
 const normV=a=>JSON.stringify(a.map(x=>({date:(x.date||"").trim(),title:(x.title||"").trim(),place:(x.place||"").trim(),desc:(x.desc||"").trim(),url:(x.url||"").trim()})).filter(x=>x.date||x.title));
-let exp=clone(DEF_EXP),tag=DEF_TAG,ev=[],editing=false,admin=false,lastE=normE(exp),lastV="[]",lastT=DEF_TAG;
+const normK=t=>String(t||"").trim();
+const normS=a=>JSON.stringify(a.map(x=>({name:(x.name||"").trim(),role:(x.role||"").trim(),text:(x.text||"").trim()})).filter(x=>x.name||x.text));
+let exp=clone(DEF_EXP),tag=DEF_TAG,ev=[],kons=DEF_K,tes=[],editing=false,admin=false,lastE=normE(exp),lastV="[]",lastT=DEF_TAG,lastK=normK(DEF_K),lastS="[]";
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mkBtn=(cls,txt,fn)=>{const b=el("button",cls,txt);b.type="button";b.onclick=fn;return b};
 const inp=(ph,v,type)=>{const i=el("input");i.type=type||"text";i.placeholder=ph;i.value=v||"";return i};
@@ -95,8 +110,10 @@ const okUrl=u=>/^https?:\/\//i.test(u||"");
 /* ---------- ambil isi dari editor ---------- */
 const expFromDom=()=>[...document.querySelectorAll("#exp-list .row")].map(r=>({co:r.querySelector(".x-co").value,role:r.querySelector(".x-role").value,per:r.querySelector(".x-per").value,pts:r.querySelector(".x-pts").value.split("\n")}));
 const evFromDom=()=>[...document.querySelectorAll("#ev-list .row")].map(r=>({date:r.querySelector(".v-date").value,title:r.querySelector(".v-title").value,place:r.querySelector(".v-place").value,desc:r.querySelector(".v-desc").value,url:r.querySelector(".v-url").value}));
+const konsFromDom=()=>{const t=$("k-x");return t?t.value:kons};
+const tesFromDom=()=>[...document.querySelectorAll("#ts-list .row")].map(r=>({name:r.querySelector(".s-name").value,role:r.querySelector(".s-role").value,text:r.querySelector(".s-text").value}));
 const tagFromDom=()=>{const t=$("e-tag");return t?t.value.trim():tag};
-const keepAll=()=>{if(!editing)return;if(document.querySelector("#exp-list .row"))exp=expFromDom();if(document.querySelector("#ev-list .row"))ev=evFromDom();tag=tagFromDom()};
+const keepAll=()=>{if(!editing)return;if(document.querySelector("#exp-list .row"))exp=expFromDom();if(document.querySelector("#ev-list .row"))ev=evFromDom();tag=tagFromDom();kons=konsFromDom();if(document.querySelector("#ts-list .row"))tes=tesFromDom()};
 const move=(a,i,j)=>{if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
 
 /* ---------- tampilan pengunjung ---------- */
@@ -157,13 +174,44 @@ function renderEv(){
   if(up.length){U.append(el("h3","sub2","Mendatang"));up.forEach(e=>U.append(evCard(e,true)))}
   $("ev-past-h").hidden=!past.length;past.forEach(e=>P.append(evCard(e,false)));
 }
-function renderAll(){renderExp();renderEv()}
+function renderKons(){
+  const B=$("k-body");B.textContent="";$("k-chips").textContent="";
+  if(editing){
+    B.append(lab("Ringkasan sebagai konsultan (pisahkan paragraf dengan baris kosong)"));
+    const t=el("textarea");t.id="k-x";t.rows=9;t.style.cssText="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem";t.value=kons;B.append(t);
+    B.append(el("p","note","Foto diambil dari file foto-profil.jpg di GitHub."));return;
+  }
+  B.setAttribute("translate","no");
+  String(kons||"").split(/\n+/).map(p=>p.trim()).filter(Boolean).forEach(p=>B.append(el("p","",p)));
+  const c=$("k-chips");c.textContent="";["Operasional","Keuangan","Sheet to Apps to Sheet (S-A-S)","Pembicara"].forEach(x=>c.append(el("span","",x)));
+}
+function renderTesti(){
+  const L=$("ts-list");L.textContent="";
+  if(editing){
+    tes.forEach((x,i)=>{
+      const r=el("div","row");
+      const n=inp("Nama",x.name);n.className="s-name";const ro=inp("Peran atau perusahaan",x.role);ro.className="s-role";
+      const tx=el("textarea","s-text full");tx.rows=4;tx.placeholder="Isi testimoni";tx.value=x.text||"";
+      const b=el("div","rbtn");
+      b.append(mkBtn("btn line","\u25B2",()=>{keepAll();move(tes,i,i-1);renderAll()}),mkBtn("btn line","\u25BC",()=>{keepAll();move(tes,i,i+1);renderAll()}),
+        mkBtn("btn line","Hapus",()=>{if(confirm("Hapus testimoni ini?")){keepAll();tes.splice(i,1);renderAll()}}));
+      r.append(n,ro,tx,b);L.append(r);
+    });
+    L.append(mkBtn("btn blue addb","+ Tambah testimoni",()=>{keepAll();tes.push({name:"",role:"",text:""});renderAll()}));return;
+  }
+  if(!tes.length){L.append(el("p","note","Testimoni akan ditampilkan di sini."));return}
+  tes.forEach(x=>{const q=el("blockquote","tq");q.setAttribute("translate","no");q.style.margin="0 0 1rem";q.append(el("p","",x.text||""));
+    const f=el("footer");f.append(el("b","",x.name||""));if(x.role)f.append(document.createTextNode(" \u00B7 "+x.role));q.append(f);L.append(q)});
+}
+function renderAll(){renderKons();renderExp();renderTesti();renderEv()}
 renderAll();
 
 /* ---------- data dari database ---------- */
 fs.onSnapshot(expRef,d=>{if(editing)return;
   if(d.exists()&&Array.isArray(d.data().items)){exp=d.data().items;tag=d.data().tagline||DEF_TAG}else{exp=clone(DEF_EXP);tag=DEF_TAG}
   lastE=normE(exp);lastT=tag;renderExp()});
+fs.onSnapshot(konsRef,d=>{if(editing)return;kons=(d.exists()&&typeof d.data().text==="string"&&d.data().text.trim())?d.data().text:DEF_K;lastK=normK(kons);renderKons()});
+fs.onSnapshot(tesRef,d=>{if(editing)return;tes=(d.exists()&&Array.isArray(d.data().items))?d.data().items:[];lastS=normS(tes);renderTesti()});
 fs.onSnapshot(evRef,d=>{if(editing)return;ev=(d.exists()&&Array.isArray(d.data().items))?d.data().items:[];lastV=normV(ev);renderEv()});
 
 /* ---------- login penulis dan mode edit ---------- */
@@ -176,9 +224,9 @@ $("lg-cancel").onclick=()=>dlg.close();
 if(location.hash==="#masuk")dlg.showModal();
 
 const setEdit=on=>{
-  if(!on&&editing){const dirty=normE(expFromDom())!==lastE||normV(evFromDom())!==lastV||tagFromDom()!==lastT;
+  if(!on&&editing){const dirty=normE(expFromDom())!==lastE||normV(evFromDom())!==lastV||tagFromDom()!==lastT||normK(konsFromDom())!==lastK||normS(tesFromDom())!==lastS;
     if(dirty&&!confirm("Ada perubahan yang belum disimpan. Keluar tanpa menyimpan?"))return;
-    try{exp=JSON.parse(lastE);ev=JSON.parse(lastV);tag=lastT}catch(e){}}
+    try{exp=JSON.parse(lastE);ev=JSON.parse(lastV);tag=lastT;kons=lastK;tes=JSON.parse(lastS)}catch(e){}}
   editing=on;$("ed").textContent=on?"Selesai":"\u270E Edit";$("sv").hidden=!on;$("st").textContent=on?"Ubah isian lalu tekan Simpan.":"";renderAll();
 };
 $("ed").onclick=()=>setEdit(!editing);
@@ -191,6 +239,10 @@ $("sv").onclick=async()=>{
     await auth.currentUser.getIdToken(true);
     await fs.setDoc(expRef,{tagline:nt,items:ne,updatedAt:fs.serverTimestamp()});
     await fs.setDoc(evRef,{items:nv,updatedAt:fs.serverTimestamp()});
+    const nk=normK(kons)||DEF_K,ns=JSON.parse(normS(tes));
+    await fs.setDoc(konsRef,{text:nk,updatedAt:fs.serverTimestamp()});
+    await fs.setDoc(tesRef,{items:ns,updatedAt:fs.serverTimestamp()});
+    kons=nk;tes=ns;lastK=normK(nk);lastS=normS(ns);
     exp=ne;ev=nv;tag=nt;lastE=normE(ne);lastV=normV(nv);lastT=nt;$("st").textContent="Tersimpan.";
   }catch(x){$("st").textContent="Gagal simpan: "+(x.code||x.message)}
 };
