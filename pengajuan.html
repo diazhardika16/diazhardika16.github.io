@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengajuan Approval Finance</title>
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --line: #bdbdbd;
+    --yellow: #ffff00;
+    --red: #d90000;
+    --red-dark: #a80000;
+    --green: #0a7a3b;
+    --green-dark: #075c2c;
+    --blue: #1a56a8;
+    --blue-dark: #123f7d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f1f1f1;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  [hidden] { display: none !important; }
+
+  .topbar {
+    background: var(--red);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar h1 { margin: 0; font-size: 17px; letter-spacing: .03em; }
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    font: inherit; font-weight: 700;
+    padding: 8px 14px; border: 0; border-radius: 3px;
+    background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--yellow); }
+
+  main { max-width: 1600px; margin: 0 auto; padding: 14px 12px 24px; }
+  .card { background: #fff; border: 1px solid var(--line); padding: 12px; margin-bottom: 12px; }
+  .judul-merah {
+    margin: -12px -12px 12px; padding: 8px 12px;
+    background: var(--red); color: #fff; font-size: 14px; letter-spacing: .03em;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px 16px;
+    align-items: end;
+  }
+  .fl { display: block; background: var(--yellow); font-weight: 700; padding: 4px 8px; margin-bottom: 4px; }
+  input[type=text], input[type=date], input[type=password], select {
+    width: 100%; font: inherit; padding: 7px 9px;
+    border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink);
+  }
+  .fbtn { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kotak { padding: 8px 12px; border: 1px solid rgba(0,0,0,.15); }
+  .kotak b { display: block; font-size: 12px; letter-spacing: .03em; }
+  .kotak span { display: block; font-size: 19px; font-weight: 700; text-align: right; }
+  .k-total { background: #d0e0e3; }
+  .k-sudah { background: #d9ead3; }
+  .k-kurang { background: #e6b8af; }
+  .k-ajuan { background: #fff2cc; }
+
+  .tbl-wrap { overflow: auto; max-height: 66vh; background: #fff; border: 1px solid var(--line); }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid #ddd; border-right: 1px solid #eee; text-align: left; vertical-align: top; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--yellow); font-weight: 700; white-space: nowrap; text-align: center;
+    border-bottom: 1px solid #000;
+  }
+  thead th.merah { background: var(--red); color: #fff; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  td.wrap { min-width: 160px; }
+  tbody tr.pilih td { background: #fff9d6; }
+  td select { min-width: 130px; }
+  td:nth-last-child(1) select { min-width: 240px; }
+  td input[type=text] { min-width: 110px; text-align: right; }
+
+  .aksi-bar {
+    position: sticky; bottom: 0; z-index: 3;
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+    background: #fff; border-top: 2px solid var(--red); padding: 10px 12px; margin-top: 10px;
+  }
+  .aksi-bar .kiri { color: var(--muted); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    font: inherit; font-weight: 700; border: 0; border-radius: 3px;
+    padding: 10px 16px; cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-ajukan { background: var(--blue); color: #fff; }
+  .btn-ajukan:hover:not(:disabled) { background: var(--blue-dark); }
+  .btn-hijau { background: var(--green); color: #fff; }
+  .btn-hijau:hover:not(:disabled) { background: var(--green-dark); }
+  .btn-merah { background: var(--red); color: #fff; }
+  .btn-merah:hover:not(:disabled) { background: var(--red-dark); }
+  .btn-alt { background: #fff; color: var(--ink); border: 1px solid #888; }
+  .btn-alt:hover:not(:disabled) { background: #eee; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid #1a73e8; outline-offset: 1px;
+  }
+
+  .pesan { padding: 10px 12px; margin: 8px 0; font-weight: 600; }
+  .pesan.ok { background: #e5f5ea; color: #0b6b2e; }
+  .pesan.err { background: #fbe9e7; color: #b3261e; }
+  .pesan.info { background: #e8f0fe; color: #174ea6; }
+  .pesan.warn { background: #fff4ce; color: #6b4e00; }
+  .pesan ul { margin: 4px 0 0; padding-left: 18px; font-weight: 400; }
+
+  /* Edit */
+  .cari { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .cari > div { flex: 1 1 360px; }
+  .rekap-edit { width: auto; min-width: 520px; margin: 8px 0 12px; font-size: 13px; }
+  .rekap-edit th { background: var(--yellow); position: static; }
+  .rekap-edit td.num.naik { color: #b3261e; font-weight: 700; }
+  .rekap-edit td.num.turun { color: #0b6b2e; font-weight: 700; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(0, 0, 0, .55);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  #gerbang { z-index: 100; background: rgba(0, 0, 0, .8); top: var(--tinggi-menu, 0px); }
+  #ovHasil { z-index: 70; }
+  .dialog {
+    width: 100%; max-width: 980px; max-height: 92vh; overflow: auto;
+    background: #fff; padding: 18px; border-radius: 4px;
+  }
+  .dialog.kecil { max-width: 380px; }
+  .dialog h2 { margin: 0 0 8px; font-size: 17px; }
+  .dialog h3 { margin: 14px 0 6px; font-size: 13.5px; background: var(--yellow); padding: 4px 8px; }
+  .dialog label { display: block; font-weight: 700; margin: 10px 0 4px; }
+  .dialog .btn { width: 100%; margin-top: 12px; }
+  .tbl-review { font-size: 12.5px; }
+  .tbl-review th { background: #f3f3f3; position: static; text-align: left; }
+  .tbl-review tr.lebih td { background: #fff4ce; }
+  .tbl-review tr.ubah td { background: #e3f0ff; }
+  .tbl-review tr.baru td { background: #e4f5e4; }
+  .tbl-wrap.sedang { max-height: 52vh; }
+  details.card > summary { cursor: pointer; }
+  details.card:not([open]) > summary.judul-merah { margin-bottom: -12px; }
+  .tbl-review .sub td { font-weight: 700; background: #fafafa; }
+  .total-besar { margin: 14px 0 4px; padding: 10px 12px; background: var(--red); color: #fff; font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dialog-aksi { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .dialog-aksi .btn { flex: 1 1 140px; width: auto; margin-top: 0; }
+
+  .hasil { background: var(--red); color: #fff; max-width: 520px; }
+  .hasil h2 { text-align: center; letter-spacing: .05em; }
+  .hasil .kode { text-align: center; margin: 0 0 10px; font-weight: 700; }
+  .hasil pre {
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+    font: inherit; font-size: 13.5px; line-height: 1.55;
+    background: rgba(0,0,0,.22); padding: 12px; border-radius: 3px; max-height: 52vh; overflow: auto;
+  }
+  .hasil :focus-visible { outline: 3px solid #fff; }
+  .btn-share { background: var(--green); color: #fff; }
+  .btn-share:hover { background: var(--green-dark); }
+
+  @media (max-width: 640px) {
+    .rekap-edit { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="menu.js"></script>
+
+<!-- Gerbang kode akses -->
+<div id="gerbang" class="overlay" hidden>
+  <form id="formGerbang" class="dialog kecil" autocomplete="off">
+    <h2>Masuk</h2>
+    <p>Masukkan kode akses untuk membuka halaman pengajuan.</p>
+    <label for="pin">Kode akses</label>
+    <input id="pin" type="password" autocomplete="current-password" required>
+    <div id="pesanGerbang" class="pesan err" role="alert" hidden></div>
+    <button type="submit" class="btn btn-merah" id="btnMasuk">MASUK</button>
+  </form>
+</div>
+
+<header class="topbar">
+  <h1>PENGAJUAN APPROVAL FINANCE</h1>
+  <div class="tabs" role="tablist" aria-label="Menu">
+    <button type="button" class="tab" role="tab" id="tabBaru" aria-selected="true" aria-controls="panelBaru">Pengajuan Baru</button>
+    <button type="button" class="tab" role="tab" id="tabEdit" aria-selected="false" aria-controls="panelEdit">Edit Pengajuan</button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== PENGAJUAN BARU ========== -->
+  <section id="panelBaru" role="tabpanel" aria-labelledby="tabBaru">
+    <div id="peringatan" class="pesan warn" hidden></div>
+
+    <div class="card">
+      <h2 class="judul-merah">TARIK DATA PENGAJUAN (status UNFINISHED)</h2>
+      <div class="filter-grid">
+        <div>
+          <label class="fl" for="fEvent">Nama Event / Tagging</label>
+          <input id="fEvent" type="text" list="listEvent" autocomplete="off" placeholder="Semua event">
+        </div>
+        <div>
+          <label class="fl" for="fDari">Dari Tanggal</label>
+          <input id="fDari" type="date">
+        </div>
+        <div>
+          <label class="fl" for="fSampai">Sampai Tanggal</label>
+          <input id="fSampai" type="date">
+        </div>
+        <div>
+          <label class="fl" for="fVendor">Nama Vendor</label>
+          <input id="fVendor" type="text" list="listVendor" autocomplete="off" placeholder="Semua vendor">
+        </div>
+        <div>
+          <label class="fl" for="fSort">Sort Berdasarkan</label>
+          <select id="fSort">
+            <option value="event">Nama Event / Tagging</option>
+            <option value="tanggal">Tanggal Input</option>
+            <option value="vendor">Nama Vendor</option>
+            <option value="kekurangan">Kekurangan (terbesar)</option>
+          </select>
+        </div>
+        <div class="fbtn">
+          <button type="button" class="btn btn-alt" id="btnResetFilter">Reset filter</button>
+          <button type="button" class="btn btn-alt" id="btnMuat">Muat ulang data</button>
+        </div>
+      </div>
+      <datalist id="listEvent"></datalist>
+      <datalist id="listVendor"></datalist>
+    </div>
+
+    <div class="sum">
+      <div class="kotak k-total"><b>TOTAL NOMINAL DEAL</b><span id="sDeal">Rp 0</span></div>
+      <div class="kotak k-sudah"><b>SUDAH TRANSAKSI</b><span id="sSudah">Rp 0</span></div>
+      <div class="kotak k-kurang"><b>KEKURANGAN</b><span id="sKurang">Rp 0</span></div>
+      <div class="kotak k-ajuan"><b>TOTAL DIAJUKAN</b><span id="sAjuan">Rp 0</span></div>
+    </div>
+
+    <div id="statusBaru" class="pesan info" role="status" aria-live="polite" hidden></div>
+
+    <div class="tbl-wrap">
+      <table id="tblBaru">
+        <thead></thead>
+        <tbody id="tbBaru"></tbody>
+      </table>
+    </div>
+
+    <div class="aksi-bar">
+      <div class="kiri"><span id="jumlahTampil">0 data</span> &middot; <b id="infoPilih">0 item dipilih</b></div>
+      <div class="btns">
+        <button type="button" class="btn btn-alt" id="btnResetPilihan">Kosongkan pilihan</button>
+        <button type="button" class="btn btn-ajukan" id="btnAjukan" disabled>Ajukan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== EDIT PENGAJUAN ========== -->
+  <section id="panelEdit" role="tabpanel" aria-labelledby="tabEdit" hidden>
+    <div class="card">
+      <h2 class="judul-merah">EDIT DATA PENGAJUAN</h2>
+      <div class="cari">
+        <div>
+          <label class="fl" for="inCari">Cari Data Pengajuan (kode)</label>
+          <input id="inCari" type="text" list="listBatch" autocomplete="off" placeholder="Pilih atau ketik kode, mis. PG-20261127-001">
+          <datalist id="listBatch"></datalist>
+        </div>
+        <button type="button" class="btn btn-ajukan" id="btnMuatBatch">Muat</button>
+        <button type="button" class="btn btn-alt" id="btnSegarBatch">Segarkan daftar</button>
+      </div>
+    </div>
+
+    <div id="statusEdit" class="pesan info" role="status" aria-live="polite" hidden></div>
+
+    <div id="areaEdit" hidden>
+      <div class="card">
+        <b id="infoBatch"></b>
+        <table class="rekap-edit" id="tblRekapEdit">
+          <thead>
+            <tr><th>Rekening</th><th class="num">Total pengajuan awal</th><th class="num">Total sekarang</th><th class="num">Selisih</th></tr>
+          </thead>
+          <tbody id="tbRekapEdit"></tbody>
+        </table>
+      </div>
+
+      <div class="tbl-wrap">
+        <table id="tblEdit">
+          <thead></thead>
+          <tbody id="tbEdit"></tbody>
+        </table>
+      </div>
+
+      <details class="card" id="detTambah" open>
+        <summary class="judul-merah">TAMBAH DATA DARI PENGAJUAN BARU (status UNFINISHED)</summary>
+        <div class="filter-grid">
+          <div>
+            <label class="fl" for="tEvent">Nama Event / Tagging</label>
+            <input id="tEvent" type="text" list="listEvent" autocomplete="off" placeholder="Semua event">
+          </div>
+          <div>
+            <label class="fl" for="tDari">Dari Tanggal</label>
+            <input id="tDari" type="date">
+          </div>
+          <div>
+            <label class="fl" for="tSampai">Sampai Tanggal</label>
+            <input id="tSampai" type="date">
+          </div>
+          <div>
+            <label class="fl" for="tVendor">Nama Vendor</label>
+            <input id="tVendor" type="text" list="listVendor" autocomplete="off" placeholder="Semua vendor">
+          </div>
+          <div>
+            <label class="fl" for="tSort">Sort Berdasarkan</label>
+            <select id="tSort">
+              <option value="event">Nama Event / Tagging</option>
+              <option value="tanggal">Tanggal Input</option>
+              <option value="vendor">Nama Vendor</option>
+              <option value="kekurangan">Kekurangan (terbesar)</option>
+            </select>
+          </div>
+          <div class="fbtn">
+            <button type="button" class="btn btn-alt" id="tReset">Reset filter</button>
+            <button type="button" class="btn btn-alt" id="tMuat">Muat ulang data</button>
+          </div>
+        </div>
+        <div id="tInfo" class="pesan info" role="status" aria-live="polite">Memuat...</div>
+        <div class="tbl-wrap sedang">
+          <table id="tblTambah">
+            <thead></thead>
+            <tbody id="tbTambah"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="aksi-bar">
+        <div class="kiri"><b id="infoUbah">0 baris diubah</b></div>
+        <div class="btns">
+          <button type="button" class="btn btn-merah" id="btnHapus">Hapus pengajuan</button>
+          <button type="button" class="btn btn-hijau" id="btnTerapkan">Terapkan perubahan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Review -->
+<div id="ovReview" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reviewJudul">
+    <h2 id="reviewJudul">Konfirmasi &amp; Summary Pengajuan (Per Rekening)</h2>
+    <div id="infoReview" class="pesan info"></div>
+    <div id="reviewBody"></div>
+    <div id="pesanReview" class="pesan err" role="alert" hidden></div>
+    <div class="dialog-aksi">
+      <button type="button" class="btn btn-alt" id="btnKembali">Kembali</button>
+      <button type="button" class="btn btn-merah" id="btnSimpan">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hasil + WhatsApp -->
+<div id="ovHasil" class="overlay" hidden>
+  <div class="dialog hasil" role="dialog" aria-modal="true" aria-labelledby="hasilJudul">
+    <h2 id="hasilJudul">TERSIMPAN</h2>
+    <p class="kode" id="hasilKode"></p>
+    <pre id="hasilTeks"></pre>
+    <div class="dialog-aksi">
+      <button type="button" class="btn btn-share" id="btnShare">SHARE KE WHATSAPP</button>
+      <button type="button" class="btn btn-alt" id="btnSalin">Salin teks</button>
+      <button type="button" class="btn btn-alt" id="btnTutupHasil">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<iframe name="hiddenFrame" id="hiddenFrame" title="pengiriman data" style="display:none"></iframe>
+
+<script>
+(function () {
+  "use strict";
+
+  // URL Web App Google Apps Script (proyek Pengajuan)
+  const SCRIPT_URL = CONFIG.PENGAJUAN;
+
+  // ---------- Util ----------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("id-ID");
+  const rp = (n) => "Rp " + fmt(n);
+  const angka = (s) => { const d = String(s == null ? "" : s).replace(/\D/g, ""); return d ? Number(d) : 0; };
+  const tglID = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : (iso || "");
+  };
+  const batal = (s) => /cancel/i.test(s || "");
+
+  function pesanError(kode) {
+    switch (kode) {
+      case "AKSES_DITOLAK": return "Sesi tidak valid atau sudah habis. Silakan masuk lagi.";
+      case "PERAN_DITOLAK": return "Akun Anda tidak punya izin untuk tindakan ini.";
+      case "TERKUNCI": return "Terlalu banyak percobaan salah. Coba lagi sekitar 10 menit lagi.";
+      case "KODE_BELUM_DIATUR": return "Kode akses di Apps Script belum diatur (KODE_AKSES masih bawaan).";
+      default: return kode || "Terjadi kesalahan.";
+    }
+  }
+
+  function setStatus(id, teks, jenis) {
+    const el = $(id);
+    if (!teks) { el.hidden = true; return; }
+    el.className = "pesan " + (jenis || "info");
+    el.textContent = teks;
+    el.hidden = false;
+  }
+  function setStatusList(id, judul, daftar, jenis) {
+    const el = $(id);
+    el.className = "pesan " + (jenis || "err");
+    el.textContent = judul;
+    const ul = document.createElement("ul");
+    daftar.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    el.appendChild(ul);
+    el.hidden = false;
+  }
+
+  // ---------- State ----------
+  const state = {
+    items: [],
+    tampil: [],
+    opsi: { pengajuan: [], rekening: [] },
+    sel: {},
+    selTambah: {},
+    edit: null,
+    batchDimuat: false,
+    teksWA: ""
+  };
+  let pin = Auth.token();   // token login (bukan lagi kode akses)
+
+  // ---------- Gerbang kode akses ----------
+  function tampilGerbang(pesan) {
+    Auth.keluar(pesan || "");   // gerbang kode akses diganti halaman login
+  }
+  function keluarKarenaAkses() {
+    pin = "";
+    Auth.keluar("Sesi tidak valid atau sudah habis. Silakan masuk lagi.");
+  }
+
+  $("formGerbang").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = $("pin").value.trim();
+    if (!v) return;
+    const btn = $("btnMasuk");
+    btn.disabled = true; btn.textContent = "MEMERIKSA...";
+    pin = v;
+    try {
+      await panggil("ping");
+      try { sessionStorage.setItem("pengajuanPin", pin); } catch (_) {}
+      $("gerbang").hidden = true;
+      muatDaftar();
+    } catch (err) {
+      pin = "";
+      tampilGerbang(err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "MASUK";
+    }
+  });
+
+  // ---------- Komunikasi: GET lewat <script> (JSONP) ----------
+  let urut = 0;
+  function panggil(action, params) {
+    return new Promise((resolve, reject) => {
+      if (SCRIPT_URL.indexOf("PASTE_") === 0) {
+        reject(new Error("SCRIPT_URL belum diisi di file HTML."));
+        return;
+      }
+      const nama = "__jp" + (++urut) + "_" + Date.now();
+      const s = document.createElement("script");
+      const t = setTimeout(() => { bersih(); reject(new Error("Server tidak merespons. Coba lagi.")); }, 60000);
+      function bersih() {
+        clearTimeout(t);
+        window[nama] = function () {};
+        s.remove();
+      }
+      window[nama] = (res) => {
+        bersih();
+        if (res && res.ok) { resolve(res); return; }
+        const kode = res && res.error;
+        if (kode === "AKSES_DITOLAK" && action !== "ping") keluarKarenaAkses();
+        reject(new Error(pesanError(kode)));
+      };
+      s.onerror = () => { bersih(); reject(new Error("Tidak bisa menghubungi server.")); };
+      const q = new URLSearchParams(Object.assign({ action: action, kode: pin, callback: nama, t: Date.now() }, params || {}));
+      s.src = SCRIPT_URL + "?" + q.toString();
+      document.head.appendChild(s);
+    });
+  }
+
+  // ---------- Komunikasi: POST lewat form + iframe tersembunyi ----------
+  function kirimPost(aksi, payload) {
+    return new Promise((resolve, reject) => {
+      if (SCRIPT_URL.indexOf("PASTE_") === 0) {
+        reject(new Error("SCRIPT_URL belum diisi di file HTML."));
+        return;
+      }
+      const reqId = String(Date.now()) + Math.random().toString(36).slice(2, 7);
+      const f = document.createElement("form");
+      f.method = "POST";
+      f.action = SCRIPT_URL;
+      f.target = "hiddenFrame";
+      f.style.display = "none";
+      const tambah = (k, v) => {
+        const i = document.createElement("input");
+        i.type = "hidden"; i.name = k; i.value = v;
+        f.appendChild(i);
+      };
+      tambah("aksi", aksi);
+      tambah("kode", pin);
+      tambah("reqId", reqId);
+      tambah("payload", JSON.stringify(payload));
+      document.body.appendChild(f);
+
+      function bersih() {
+        clearTimeout(timer);
+        window.removeEventListener("message", onMsg);
+        f.remove();
+      }
+      function onMsg(ev) {
+        const okOrigin = ev.origin.indexOf("googleusercontent.com") > -1 || ev.origin.indexOf("script.google.com") > -1;
+        const d = ev.data;
+        if (!okOrigin || !d || d.source !== "pengajuan-app" || d.reqId !== reqId) return;
+        bersih();
+        if (d.ok) { resolve(d); return; }
+        if (d.error === "AKSES_DITOLAK") keluarKarenaAkses();
+        reject(new Error(pesanError(d.error)));
+      }
+      const timer = setTimeout(() => {
+        bersih();
+        reject(new Error("Belum ada konfirmasi dari server setelah 60 detik. Cek sheet DB PENGAJUAN dulu sebelum mengulang, karena data bisa saja sudah tersimpan."));
+      }, 60000);
+      window.addEventListener("message", onMsg);
+      f.submit();
+    });
+  }
+
+  // ---------- Tabel (dipakai Pengajuan Baru dan Edit) ----------
+  const JUDUL_TETAP = [
+    "Nama Event / Tagging", "Tanggal Input", "Kode Unik", "Nama Requestor", "Tipe Pembayaran",
+    "Nama Brand Vendor / Event", "Nama Bank", "Nomor Rekening", "Nama Pemilik Rekening",
+    "Nominal Deal", "Sudah Transaksi", "Kekurangan"
+  ];
+  const JUDUL_ISI = ["PENGAJUAN", "NOMINAL", "REKENING"];
+
+  function buatHead(table) {
+    const thead = table.querySelector("thead");
+    thead.innerHTML = "";
+    const tr = document.createElement("tr");
+    JUDUL_TETAP.forEach((j) => { const th = document.createElement("th"); th.textContent = j; tr.appendChild(th); });
+    JUDUL_ISI.forEach((j) => { const th = document.createElement("th"); th.className = "merah"; th.textContent = j; tr.appendChild(th); });
+    thead.appendChild(tr);
+  }
+
+  function td(teks, kelas) {
+    const c = document.createElement("td");
+    c.textContent = teks == null ? "" : teks;
+    if (kelas) c.className = kelas;
+    return c;
+  }
+
+  function buatSelect(opsi, nilai) {
+    const s = document.createElement("select");
+    const o0 = document.createElement("option");
+    o0.value = ""; o0.textContent = "—";
+    s.appendChild(o0);
+    const daftar = opsi.slice();
+    if (nilai && daftar.indexOf(nilai) < 0) daftar.push(nilai);
+    daftar.forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      s.appendChild(o);
+    });
+    s.value = nilai || "";
+    return s;
+  }
+
+  function autoNominal(it, rec, input) {
+    if (/lunas/i.test(rec.pengajuan)) {
+      rec.nominal = it.kekurangan;
+      rec.auto = true;
+    } else if (rec.auto) {
+      rec.nominal = 0;
+      rec.auto = false;
+    }
+    input.value = rec.nominal ? fmt(rec.nominal) : "";
+  }
+
+  function renderBaris(tbody, daftar, ambilRec, ubah) {
+    tbody.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    daftar.forEach((it) => {
+      const rec = ambilRec(it);
+      const tr = document.createElement("tr");
+      if (rec.pengajuan) tr.className = "pilih";
+      tr.appendChild(td(it.namaEvent, "wrap"));
+      tr.appendChild(td(tglID(it.tglInput), "nowrap"));
+      tr.appendChild(td(it.kodeUnik, "nowrap"));
+      tr.appendChild(td(it.requestor));
+      tr.appendChild(td(it.tipe, "wrap"));
+      tr.appendChild(td(it.vendor, "wrap"));
+      tr.appendChild(td(it.bank));
+      tr.appendChild(td(it.norek, "nowrap"));
+      tr.appendChild(td(it.pemilik, "wrap"));
+      tr.appendChild(td(rp(it.nominalDeal), "num"));
+      tr.appendChild(td(rp(it.sudahTransaksi), "num"));
+      tr.appendChild(td(rp(it.kekurangan), "num"));
+
+      const sPeng = buatSelect(state.opsi.pengajuan, rec.pengajuan);
+      sPeng.setAttribute("aria-label", "Jenis pengajuan " + it.kodeUnik);
+      const iNom = document.createElement("input");
+      iNom.type = "text"; iNom.inputMode = "numeric"; iNom.autocomplete = "off"; iNom.placeholder = "0";
+      iNom.setAttribute("aria-label", "Nominal pengajuan " + it.kodeUnik);
+      iNom.value = rec.nominal ? fmt(rec.nominal) : "";
+      const sRek = buatSelect(state.opsi.rekening, rec.rekening);
+      sRek.setAttribute("aria-label", "Rekening sumber " + it.kodeUnik);
+
+      sPeng.addEventListener("change", () => {
+        rec.pengajuan = sPeng.value;
+        autoNominal(it, rec, iNom);
+        tr.classList.toggle("pilih", !!rec.pengajuan);
+        ubah();
+      });
+      iNom.addEventListener("input", () => {
+        const n = angka(iNom.value);
+        rec.nominal = n;
+        rec.auto = false;
+        iNom.value = n ? fmt(n) : "";
+        ubah();
+      });
+      sRek.addEventListener("change", () => { rec.rekening = sRek.value; ubah(); });
+
+      [sPeng, iNom, sRek].forEach((c) => { const x = document.createElement("td"); x.appendChild(c); tr.appendChild(x); });
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+  }
+
+  // ---------- Pengajuan Baru ----------
+  function isiDaftarFilter() {
+    const ev = Array.from(new Set(state.items.map((x) => x.namaEvent).filter(Boolean))).sort((a, b) => a.localeCompare(b, "id"));
+    const vn = Array.from(new Set(state.items.map((x) => x.vendor).filter(Boolean))).sort((a, b) => a.localeCompare(b, "id"));
+    const isi = (id, arr) => {
+      const dl = $(id); dl.innerHTML = "";
+      arr.forEach((v) => { const o = document.createElement("option"); o.value = v; dl.appendChild(o); });
+    };
+    isi("listEvent", ev);
+    isi("listVendor", vn);
+  }
+
+  async function muatDaftar() {
+    setStatus("statusBaru", "Memuat data UNFINISHED dari WEB DATABASE...", "info");
+    $("btnMuat").disabled = true;
+    try {
+      const res = await panggil("unfinished");
+      state.items = res.items || [];
+      state.opsi = res.opsi || { pengajuan: [], rekening: [] };
+      const ada = new Set(state.items.map((x) => String(x.id)));
+      Object.keys(state.sel).forEach((k) => { if (!ada.has(k)) delete state.sel[k]; });
+      Object.keys(state.selTambah).forEach((k) => { if (!ada.has(k)) delete state.selTambah[k]; });
+
+      const w = res.peringatan || [];
+      const box = $("peringatan");
+      if (w.length) { box.innerHTML = ""; setStatusList("peringatan", "Perlu diperiksa:", w, "warn"); }
+      else box.hidden = true;
+
+      isiDaftarFilter();
+      tarikBaru.render();
+      tarikTambah.render();
+      setStatus("statusBaru", state.items.length + " data UNFINISHED dimuat.", "ok");
+    } catch (e) {
+      setStatus("statusBaru", e.message, "err");
+    } finally {
+      $("btnMuat").disabled = false;
+    }
+  }
+
+  // Daftar "tarik data" (filter + tabel pilihan): dipakai di Pengajuan Baru dan di Edit Pengajuan
+  function buatTarik(cfg) {
+    let tampil = [];
+    const el = (k) => $(cfg.ids[k]);
+
+    function render() {
+      const fe = el("event").value.trim().toLowerCase();
+      const fv = el("vendor").value.trim().toLowerCase();
+      const dari = el("dari").value;
+      const sampai = el("sampai").value;
+      const daftar = state.items.filter((it) =>
+        (!cfg.exclude || !cfg.exclude(it)) &&
+        (!fe || it.namaEvent.toLowerCase().indexOf(fe) > -1) &&
+        (!fv || it.vendor.toLowerCase().indexOf(fv) > -1) &&
+        (!dari || it.tglInput >= dari) &&
+        (!sampai || it.tglInput <= sampai)
+      );
+      const s = el("sort").value;
+      daftar.sort((a, b) => {
+        if (s === "tanggal") return a.tglInput < b.tglInput ? -1 : a.tglInput > b.tglInput ? 1 : 0;
+        if (s === "vendor") return a.vendor.localeCompare(b.vendor, "id");
+        if (s === "kekurangan") return b.kekurangan - a.kekurangan;
+        return a.namaEvent.localeCompare(b.namaEvent, "id") || (a.tglInput < b.tglInput ? -1 : 1);
+      });
+      tampil = daftar;
+      renderBaris($(cfg.tbody), daftar, (it) => {
+        const sel = cfg.sel();
+        if (!sel[it.id]) sel[it.id] = { pengajuan: "", nominal: 0, rekening: "", auto: false };
+        return sel[it.id];
+      }, cfg.onChange);
+      cfg.onChange();
+    }
+
+    ["event", "vendor", "dari", "sampai", "sort"].forEach((k) => {
+      el(k).addEventListener("input", render);
+      el(k).addEventListener("change", render);
+    });
+    el("reset").addEventListener("click", () => {
+      el("event").value = ""; el("vendor").value = ""; el("dari").value = ""; el("sampai").value = "";
+      el("sort").value = "event";
+      render();
+    });
+    return { render: render, tampil: () => tampil };
+  }
+
+  const tarikBaru = buatTarik({
+    ids: { event: "fEvent", vendor: "fVendor", dari: "fDari", sampai: "fSampai", sort: "fSort", reset: "btnResetFilter" },
+    tbody: "tbBaru",
+    sel: () => state.sel,
+    onChange: () => hitungBaru()
+  });
+
+  // Di Edit Pengajuan: data yang sudah ada di pengajuan yang sedang diedit tidak ditampilkan lagi
+  const tarikTambah = buatTarik({
+    ids: { event: "tEvent", vendor: "tVendor", dari: "tDari", sampai: "tSampai", sort: "tSort", reset: "tReset" },
+    tbody: "tbTambah",
+    sel: () => state.selTambah,
+    exclude: (it) => !!state.edit && state.edit.items.some((x) => x.kodeUnik === it.kodeUnik),
+    onChange: () => hitungTambah()
+  });
+
+  function hitungBaru() {
+    let deal = 0, sudah = 0, kurang = 0;
+    const tampil = tarikBaru.tampil();
+    tampil.forEach((it) => { deal += it.nominalDeal; sudah += it.sudahTransaksi; kurang += it.kekurangan; });
+    let diajukan = 0, n = 0;
+    Object.keys(state.sel).forEach((k) => {
+      const r = state.sel[k];
+      if (r.pengajuan) { n++; diajukan += r.nominal || 0; }
+    });
+    $("sDeal").textContent = rp(deal);
+    $("sSudah").textContent = rp(sudah);
+    $("sKurang").textContent = rp(kurang);
+    $("sAjuan").textContent = rp(diajukan);
+    $("jumlahTampil").textContent = tampil.length + " dari " + state.items.length + " data";
+    $("infoPilih").textContent = n + " item dipilih";
+    $("btnAjukan").disabled = n === 0;
+  }
+
+  function hitungTambah() {
+    let n = 0, total = 0;
+    Object.keys(state.selTambah).forEach((k) => {
+      const r = state.selTambah[k];
+      if (r.pengajuan) { n++; total += r.nominal || 0; }
+    });
+    $("tInfo").textContent = tarikTambah.tampil().length + " data tersedia (yang sudah ada di pengajuan ini disembunyikan) · " + n + " dipilih untuk ditambahkan (" + rp(total) + ")";
+    hitungEdit();
+  }
+
+  $("btnMuat").addEventListener("click", muatDaftar);
+  $("tMuat").addEventListener("click", muatDaftar);
+  $("btnResetPilihan").addEventListener("click", () => { state.sel = {}; tarikBaru.render(); });
+
+  function validasi(daftar) {
+    const galat = [];
+    daftar.forEach((x) => {
+      const tag = x.it.kodeUnik + " (" + x.it.namaEvent + ")";
+      if (!x.rec.pengajuan) galat.push(tag + ": jenis pengajuan tidak boleh kosong (pakai Cancellation bila dibatalkan).");
+      else if (!batal(x.rec.pengajuan)) {
+        if (!x.rec.rekening) galat.push(tag + ": rekening belum dipilih.");
+        if (!(x.rec.nominal > 0)) galat.push(tag + ": nominal harus lebih dari 0.");
+      }
+    });
+    return galat;
+  }
+
+  $("btnAjukan").addEventListener("click", () => {
+    const daftar = [];
+    state.items.forEach((it) => {
+      const r = state.sel[it.id];
+      if (r && r.pengajuan) daftar.push({ it: it, rec: r });
+    });
+    if (!daftar.length) return;
+    const galat = validasi(daftar);
+    if (galat.length) {
+      setStatusList("statusBaru", "Lengkapi dulu sebelum mengajukan:", galat, "err");
+      $("statusBaru").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    setStatus("statusBaru", "", "");
+    bukaReview("Konfirmasi & Summary Pengajuan (Per Rekening)", daftar, "Simpan Pengajuan", async () => {
+      const res = await kirimPost("simpan", {
+        items: daftar.map((x) => ({
+          id: x.it.id, kodeUnik: x.it.kodeUnik,
+          pengajuan: x.rec.pengajuan, nominal: x.rec.nominal, rekening: x.rec.rekening
+        }))
+      });
+      tutupReview();
+      state.sel = {};
+      state.batchDimuat = false;
+      bukaHasil("PENGAJUAN TERSIMPAN", res);
+      muatDaftar();
+    });
+  });
+
+  // ---------- Review ----------
+  let aksiReview = null;
+  let labelSimpan = "Simpan";
+
+  function renderReview(daftar) {
+    const body = $("reviewBody");
+    body.innerHTML = "";
+    const grup = new Map();
+    daftar.forEach((x) => {
+      const k = x.rec.rekening || "Tanpa Rekening";
+      if (!grup.has(k)) grup.set(k, []);
+      grup.get(k).push(x);
+    });
+
+    let total = 0, no = 1, lebih = 0, ubah = 0, baru = 0;
+    grup.forEach((arr, rek) => {
+      const h = document.createElement("h3");
+      h.textContent = "REKENING: " + rek;
+      body.appendChild(h);
+
+      const wrap = document.createElement("div");
+      wrap.className = "tbl-wrap";
+      wrap.style.maxHeight = "none";
+      const t = document.createElement("table");
+      t.className = "tbl-review";
+      t.innerHTML = "<thead><tr><th>No</th><th>Event / Tagging</th><th>Requestor</th><th>Vendor</th><th>Bank</th><th>Pengajuan</th><th class='num'>Nominal</th></tr></thead>";
+      const tb = document.createElement("tbody");
+      let sub = 0;
+      arr.forEach((x) => {
+        const nom = x.rec.nominal || 0;
+        sub += nom; total += nom;
+        const tr = document.createElement("tr");
+        if (x.baru) { tr.className = "baru"; baru++; }
+        else if (x.berubah) { tr.className = "ubah"; ubah++; }
+        if (!batal(x.rec.pengajuan) && nom > x.it.kekurangan + 0.5) { tr.className = "lebih"; lebih++; }
+        tr.appendChild(td(no++));
+        tr.appendChild(td(x.it.namaEvent, "wrap"));
+        tr.appendChild(td(x.it.requestor));
+        tr.appendChild(td(x.it.vendor, "wrap"));
+        tr.appendChild(td(x.it.bank + " - " + x.it.norek + " (a.n " + x.it.pemilik + ")", "wrap"));
+        tr.appendChild(td(x.rec.pengajuan));
+        tr.appendChild(td(rp(nom), "num"));
+        tb.appendChild(tr);
+      });
+      const trs = document.createElement("tr");
+      trs.className = "sub";
+      const c1 = td("Subtotal rekening ini"); c1.colSpan = 6;
+      trs.appendChild(c1);
+      trs.appendChild(td(rp(sub), "num"));
+      tb.appendChild(trs);
+      t.appendChild(tb);
+      wrap.appendChild(t);
+      body.appendChild(wrap);
+    });
+
+    const tot = document.createElement("div");
+    tot.className = "total-besar";
+    const a = document.createElement("span"); a.textContent = "TOTAL KESELURUHAN DIAJUKAN";
+    const b = document.createElement("span"); b.textContent = rp(total);
+    tot.appendChild(a); tot.appendChild(b);
+    body.appendChild(tot);
+
+    let info = daftar.length + " item · " + grup.size + " rekening";
+    if (ubah) info += " · " + ubah + " baris diubah (biru muda)";
+    if (baru) info += " · " + baru + " data baru ditambahkan (hijau muda)";
+    if (lebih) info += " · " + lebih + " baris nominalnya melebihi kekurangan (kuning), periksa kembali";
+    $("infoReview").textContent = info;
+    $("infoReview").className = "pesan " + (lebih ? "warn" : "info");
+  }
+
+  function bukaReview(judul, daftar, label, aksi) {
+    $("reviewJudul").textContent = judul;
+    renderReview(daftar);
+    labelSimpan = label;
+    const b = $("btnSimpan");
+    b.textContent = label;
+    b.disabled = false;
+    $("pesanReview").hidden = true;
+    aksiReview = aksi;
+    $("ovReview").hidden = false;
+    b.focus();
+  }
+  function tutupReview() {
+    $("ovReview").hidden = true;
+    aksiReview = null;
+  }
+  $("btnKembali").addEventListener("click", tutupReview);
+  $("btnSimpan").addEventListener("click", async () => {
+    if (!aksiReview) return;
+    const b = $("btnSimpan");
+    b.disabled = true;
+    b.textContent = "Menyimpan...";
+    $("pesanReview").hidden = true;
+    try {
+      await aksiReview();
+    } catch (e) {
+      const p = $("pesanReview");
+      p.textContent = e.message;
+      p.hidden = false;
+      b.disabled = false;
+      b.textContent = labelSimpan;
+    }
+  });
+
+  // ---------- Hasil + WhatsApp ----------
+  function bukaHasil(judul, res) {
+    $("hasilJudul").textContent = judul;
+    $("hasilKode").textContent = "Kode Pengajuan: " + res.kode;
+    $("hasilTeks").textContent = res.teks;
+    state.teksWA = res.teks;
+    $("btnSalin").textContent = "Salin teks";
+    $("ovHasil").hidden = false;
+    $("btnShare").focus();
+  }
+  $("btnShare").addEventListener("click", () => {
+    if (!state.teksWA) return;
+    window.open("https://wa.me/?text=" + encodeURIComponent(state.teksWA), "_blank", "noopener");
+  });
+  $("btnSalin").addEventListener("click", async () => {
+    if (!state.teksWA) return;
+    try {
+      await navigator.clipboard.writeText(state.teksWA);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = state.teksWA;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    $("btnSalin").textContent = "Tersalin";
+    setTimeout(() => { $("btnSalin").textContent = "Salin teks"; }, 2000);
+  });
+  $("btnTutupHasil").addEventListener("click", () => { $("ovHasil").hidden = true; });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("ovHasil").hidden) $("ovHasil").hidden = true;
+    else if (!$("ovReview").hidden) tutupReview();
+  });
+
+  // ---------- Tab ----------
+  function pilihTab(nama) {
+    const baru = nama === "baru";
+    $("tabBaru").setAttribute("aria-selected", String(baru));
+    $("tabEdit").setAttribute("aria-selected", String(!baru));
+    $("panelBaru").hidden = !baru;
+    $("panelEdit").hidden = baru;
+    if (!baru && !state.batchDimuat) muatBatches();
+  }
+  $("tabBaru").addEventListener("click", () => pilihTab("baru"));
+  $("tabEdit").addEventListener("click", () => pilihTab("edit"));
+
+  // ---------- Edit Pengajuan ----------
+  async function muatBatches() {
+    try {
+      const res = await panggil("batches");
+      const dl = $("listBatch");
+      dl.innerHTML = "";
+      (res.batches || []).forEach((b) => {
+        const o = document.createElement("option");
+        o.value = b.code;
+        o.label = tglID(b.tanggal) + " · " + b.vendor + " · " + b.jumlah + " item · " + rp(b.total);
+        dl.appendChild(o);
+      });
+      state.batchDimuat = true;
+    } catch (e) {
+      setStatus("statusEdit", e.message, "err");
+    }
+  }
+
+  function hitungEdit() {
+    const e = state.edit;
+    if (!e) return;
+    const awal = new Map(), kini = new Map();
+    const tambah = (m, k, n) => m.set(k, (m.get(k) || 0) + (n || 0));
+    let berubah = 0;
+    e.items.forEach((it) => {
+      tambah(awal, it.asli.rekening || "Tanpa Rekening", it.asli.nominal);
+      tambah(kini, it.rec.rekening || "Tanpa Rekening", it.rec.nominal);
+      if (it.rec.pengajuan !== it.asli.pengajuan || (it.rec.nominal || 0) !== (it.asli.nominal || 0) || it.rec.rekening !== it.asli.rekening) berubah++;
+    });
+    let ditambah = 0;
+    Object.keys(state.selTambah).forEach((k) => {
+      const r = state.selTambah[k];
+      if (!r.pengajuan) return;
+      ditambah++;
+      tambah(kini, r.rekening || "Tanpa Rekening", r.nominal);
+    });
+    const semua = Array.from(new Set(Array.from(awal.keys()).concat(Array.from(kini.keys()))));
+    const tb = $("tbRekapEdit");
+    tb.innerHTML = "";
+    let tA = 0, tK = 0;
+    semua.forEach((rek) => {
+      const a = awal.get(rek) || 0, k = kini.get(rek) || 0;
+      tA += a; tK += k;
+      const tr = document.createElement("tr");
+      tr.appendChild(td(rek));
+      tr.appendChild(td(rp(a), "num"));
+      tr.appendChild(td(rp(k), "num"));
+      const selisih = k - a;
+      tr.appendChild(td((selisih > 0 ? "+" : selisih < 0 ? "-" : "") + rp(Math.abs(selisih)), "num" + (selisih > 0 ? " naik" : selisih < 0 ? " turun" : "")));
+      tb.appendChild(tr);
+    });
+    const tr = document.createElement("tr");
+    tr.className = "sub";
+    ["TOTAL", rp(tA), rp(tK)].forEach((v, i) => tr.appendChild(td(v, i ? "num" : "")));
+    const sel = tK - tA;
+    tr.appendChild(td((sel > 0 ? "+" : sel < 0 ? "-" : "") + rp(Math.abs(sel)), "num"));
+    tr.style.fontWeight = "700";
+    tb.appendChild(tr);
+
+    $("infoUbah").textContent = berubah + " baris diubah · " + ditambah + " data ditambahkan";
+    $("btnTerapkan").disabled = (berubah + ditambah) === 0;
+  }
+
+  function renderEdit() {
+    const e = state.edit;
+    $("areaEdit").hidden = !e;
+    if (!e) return;
+    buatHead($("tblEdit"));
+    $("infoBatch").textContent = e.code + " · " + e.items.length + " baris · " + tglID(e.tanggal);
+    renderBaris($("tbEdit"), e.items, (it) => it.rec, hitungEdit);
+    tarikTambah.render();
+  }
+
+  async function muatBatch(kode) {
+    kode = (kode || "").trim();
+    if (!kode) { setStatus("statusEdit", "Pilih atau ketik kode pengajuan dulu.", "err"); return; }
+    setStatus("statusEdit", "Memuat " + kode + "...", "info");
+    try {
+      const res = await panggil("batch", { code: kode });
+      if (res.opsi) state.opsi = res.opsi;
+      const m = /^PG-(\d{4})(\d{2})(\d{2})-/.exec(res.code);
+      state.edit = {
+        code: res.code,
+        tanggal: m ? m[1] + "-" + m[2] + "-" + m[3] : "",
+        items: res.items.map((it) => Object.assign({}, it, {
+          rec: { pengajuan: it.pengajuan, nominal: it.nominal, rekening: it.rekening, auto: false },
+          asli: { pengajuan: it.pengajuan, nominal: it.nominal, rekening: it.rekening }
+        }))
+      };
+      state.selTambah = {};
+      renderEdit();
+      setStatus("statusEdit", "", "");
+    } catch (e) {
+      state.edit = null;
+      renderEdit();
+      setStatus("statusEdit", e.message, "err");
+    }
+  }
+
+  $("btnMuatBatch").addEventListener("click", () => muatBatch($("inCari").value));
+  $("inCari").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); muatBatch($("inCari").value); } });
+  $("btnSegarBatch").addEventListener("click", muatBatches);
+
+  $("btnTerapkan").addEventListener("click", () => {
+    const e = state.edit;
+    if (!e) return;
+    const daftar = e.items.map((it) => ({
+      it: it, rec: it.rec,
+      berubah: it.rec.pengajuan !== it.asli.pengajuan || (it.rec.nominal || 0) !== (it.asli.nominal || 0) || it.rec.rekening !== it.asli.rekening
+    }));
+    const diubah = daftar.filter((x) => x.berubah);
+    const baru = [];
+    state.items.forEach((it) => {
+      const r = state.selTambah[it.id];
+      if (r && r.pengajuan) baru.push({ it: it, rec: r, baru: true });
+    });
+    if (!diubah.length && !baru.length) { setStatus("statusEdit", "Belum ada perubahan.", "info"); return; }
+    const semua = daftar.concat(baru);
+    const galat = validasi(semua);
+    if (galat.length) {
+      setStatusList("statusEdit", "Lengkapi dulu sebelum menerapkan:", galat, "err");
+      return;
+    }
+    setStatus("statusEdit", "", "");
+    bukaReview("Konfirmasi Perubahan " + e.code, semua, "Terapkan Perubahan", async () => {
+      const res = await kirimPost("edit", {
+        code: e.code,
+        items: diubah.map((x) => ({
+          row: x.it.row, kodeUnik: x.it.kodeUnik,
+          pengajuan: x.rec.pengajuan, nominal: x.rec.nominal, rekening: x.rec.rekening
+        })),
+        tambah: baru.map((x) => ({
+          id: x.it.id, kodeUnik: x.it.kodeUnik,
+          pengajuan: x.rec.pengajuan, nominal: x.rec.nominal, rekening: x.rec.rekening
+        }))
+      });
+      tutupReview();
+      state.selTambah = {};
+      bukaHasil("PERUBAHAN DITERAPKAN", res);
+      state.batchDimuat = false;
+      muatBatch(e.code);
+      muatBatches();
+      muatDaftar();
+    });
+  });
+
+  $("btnHapus").addEventListener("click", async () => {
+    const e = state.edit;
+    if (!e) return;
+    const ketik = window.prompt("Hapus SELURUH pengajuan " + e.code + " (" + e.items.length + " baris)?\nKetik kode pengajuan untuk konfirmasi:");
+    if (ketik === null) return;
+    if (ketik.trim() !== e.code) {
+      setStatus("statusEdit", "Kode yang diketik tidak cocok. Penghapusan dibatalkan.", "err");
+      return;
+    }
+    setStatus("statusEdit", "Menghapus " + e.code + "...", "info");
+    $("btnHapus").disabled = true;
+    try {
+      const res = await kirimPost("hapus", { code: e.code });
+      state.edit = null;
+      state.selTambah = {};
+      renderEdit();
+      $("inCari").value = "";
+      setStatus("statusEdit", "Pengajuan " + e.code + " dihapus (" + res.jumlah + " baris).", "ok");
+      state.batchDimuat = false;
+      muatBatches();
+      muatDaftar();
+    } catch (err) {
+      setStatus("statusEdit", err.message, "err");
+    } finally {
+      $("btnHapus").disabled = false;
+    }
+  });
+
+  // ---------- Mulai ----------
+  buatHead($("tblBaru"));
+  buatHead($("tblEdit"));
+  buatHead($("tblTambah"));
+  // Hanya admin yang boleh mengedit/menghapus pengajuan; user pengajuan hanya membuat pengajuan baru
+  if (Auth.peran() !== "admin") {
+    $("tabEdit").hidden = true;
+    $("panelEdit").hidden = true;
+  }
+  (async function mulai() {
+    if (!pin) { tampilGerbang(""); return; }
+    try {
+      await panggil("ping");
+      muatDaftar();
+    } catch (err) {
+      pin = "";
+      tampilGerbang(err.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

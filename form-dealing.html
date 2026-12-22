@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Pengajuan</title>
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --line: #bdbdbd;
+    --header: #ffff00;
+    --submit: #d90000;
+    --submit-dark: #a80000;
+    --error: #b3261e;
+    --ok: #0b6b2e;
+    --wa: #0a7a3b;
+    --wa-dark: #075c2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 12px 48px;
+    background: #f1f1f1;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  /* Tata letak: form di kiri, log di kanan (turun ke bawah di layar sempit) */
+  .layout {
+    max-width: 1420px;
+    margin: 20px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .sheet {
+    flex: 1 1 640px;
+    max-width: 680px;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .logbox {
+    flex: 1 1 520px;
+    max-width: 680px;
+    min-width: 0;
+    background: #e3e3e3;
+    border: 1px solid var(--line);
+  }
+
+  .sheet-title {
+    background: var(--header);
+    border-bottom: 1px solid #000;
+    text-align: center;
+    font-weight: 700;
+    padding: 14px 12px;
+    margin: 0;
+    font-size: 15px;
+  }
+  form { padding: 18px 20px 24px; }
+  .row {
+    display: grid;
+    grid-template-columns: 190px 16px 1fr;
+    column-gap: 8px;
+    align-items: start;
+    padding: 6px 0;
+  }
+  .row > label { font-weight: 700; padding-top: 8px; }
+  .colon { padding-top: 8px; text-align: center; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%;
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input.terisi { background: #eef5ff; }
+  input[type=file] { width: 100%; font: inherit; padding: 6px 0; }
+  .rp { display: flex; align-items: stretch; }
+  .rp span {
+    display: flex; align-items: center;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-right: 0;
+    border-radius: 3px 0 0 3px;
+    background: #f5f5f5;
+    font-weight: 700;
+  }
+  .rp input { border-radius: 0 3px 3px 0; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid #1a73e8;
+    outline-offset: 1px;
+  }
+  .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+  .actions { margin-top: 22px; }
+  #submitBtn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #fff;
+    background: var(--submit);
+    border: 0;
+    cursor: pointer;
+  }
+  #submitBtn:hover { background: var(--submit-dark); }
+  #submitBtn:disabled { opacity: .6; cursor: wait; }
+  .status { margin-top: 14px; padding: 12px 14px; display: none; font-weight: 600; }
+  .status.ok { display: block; background: #e5f5ea; color: var(--ok); }
+  .status.err { display: block; background: #fbe9e7; color: var(--error); }
+
+  /* Log pengajuan */
+  .log-title {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .log-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 8px;
+    font-size: 12.5px;
+    color: #333;
+  }
+  .log-bar button {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border: 1px solid #888;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .log-scroll { overflow: auto; max-height: 75vh; background: #fff; border-top: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 580px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }
+  th { background: #f3f3f3; font-weight: 700; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  tr.baru td { background: #fff8b3; }
+  td.kosong { text-align: center; color: var(--muted); padding: 18px; }
+
+  /* Popup rekap */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .overlay[hidden] { display: none; }
+  .rekap {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--submit);
+    color: #fff;
+    padding: 20px;
+    border-radius: 4px;
+  }
+  .rekap h2 { margin: 0 0 4px; text-align: center; font-size: 17px; letter-spacing: .06em; }
+  .rekap .sub { margin: 0 0 12px; text-align: center; font-size: 13px; }
+  .rekap pre {
+    margin: 0 0 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.6;
+    background: rgba(0, 0, 0, .2);
+    padding: 12px;
+    border-radius: 3px;
+  }
+  .rekap-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 3px;
+    flex: 1 1 120px;
+  }
+  .btn-share { background: var(--wa); color: #fff; }
+  .btn-share:hover { background: var(--wa-dark); }
+  .btn-alt { background: #fff; color: var(--ink); }
+  .btn-alt:hover { background: #eee; }
+  .rekap :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+  @media (max-width: 560px) {
+    .row { grid-template-columns: 1fr; row-gap: 4px; }
+    .colon { display: none; }
+    .row > label { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="menu.js"></script>
+<div class="layout">
+
+  <div class="sheet">
+    <h1 class="sheet-title">SHEET KOLOM INPUT PENGAJUAN</h1>
+
+    <form id="dealForm" novalidate>
+      <div class="row">
+        <label for="tanggal">Tanggal Input / submit</label><span class="colon">:</span>
+        <input id="tanggal" name="tanggal" type="date" required>
+      </div>
+
+      <div class="row">
+        <label for="requestor">Nama Requestor</label><span class="colon">:</span>
+        <input id="requestor" name="requestor" type="text" required>
+      </div>
+
+      <div class="row">
+        <label for="event">Nama Event / Tagging</label><span class="colon">:</span>
+        <div>
+          <input id="event" name="event" type="text" list="daftarEvent" autocomplete="off" required>
+          <datalist id="daftarEvent"></datalist>
+          <div class="hint">Ketik beberapa huruf lalu pilih dari daftar Master Data.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="keterangan">Keterangan</label><span class="colon">:</span>
+        <textarea id="keterangan" name="keterangan" required></textarea>
+      </div>
+
+      <div class="row">
+        <label for="tipe">Tipe Pembayaran</label><span class="colon">:</span>
+        <select id="tipe" name="tipe" required>
+          <option value="" disabled selected>Pilih tipe pembayaran</option>
+          <option>Bayar Reimbursement</option>
+          <option>Bayar Vendor / Talent / Dan Sejenisnya</option>
+          <option>Bayar Freelance / Man power</option>
+          <option>Bayar Perpajakan / Sejenisnya</option>
+          <option>Bayar Addcost Vendor / Freelance</option>
+          <option>Bayar Petty Cash</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="nominal">Nominal Deal</label><span class="colon">:</span>
+        <div class="rp">
+          <span>Rp</span>
+          <input id="nominal" name="nominal_tampil" type="text" inputmode="numeric" autocomplete="off" placeholder="0" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="rekening">Nomor Rekening</label><span class="colon">:</span>
+        <div>
+          <input id="rekening" name="rekening" type="text" inputmode="numeric" pattern="[0-9]+" list="daftarRekening" autocomplete="off" required>
+          <datalist id="daftarRekening"></datalist>
+          <div class="hint" id="hintRekening">Pilih dari daftar Data Vendor, atau ketik nomor rekening baru.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="brand">Nama Brand Vendor / Event</label><span class="colon">:</span>
+        <input id="brand" name="brand" type="text" required>
+      </div>
+
+      <div class="row">
+        <label for="bank">Nama Bank</label><span class="colon">:</span>
+        <input id="bank" name="bank" type="text" required>
+      </div>
+
+      <div class="row">
+        <label for="pemilik">Nama Pemilik Rekening</label><span class="colon">:</span>
+        <input id="pemilik" name="pemilik" type="text" required>
+      </div>
+
+      <div class="row">
+        <label for="sph">Upload Drive link SPH</label><span class="colon">:</span>
+        <div>
+          <input id="sph" type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf">
+          <div class="hint">Opsional. Format PNG, JPG, atau PDF. Maksimal 5 MB.</div>
+        </div>
+      </div>
+
+      <!-- Kolom jebakan untuk bot -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Jangan diisi</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="submitBtn">SUBMIT</button>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+  </div>
+
+  <section class="logbox" aria-labelledby="logTitle">
+    <h2 class="log-title" id="logTitle">LOG PENGAJUAN</h2>
+    <div class="log-bar">
+      <span id="logStatus" role="status" aria-live="polite">Memuat...</span>
+      <button type="button" id="logRefresh">Muat ulang</button>
+    </div>
+    <div class="log-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Requestor</th>
+            <th>Tag Event</th>
+            <th>Tipe Pembayaran</th>
+            <th>Vendor</th>
+            <th class="num">Nominal</th>
+          </tr>
+        </thead>
+        <tbody id="logBody">
+          <tr><td class="kosong" colspan="6">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<!-- Popup rekap -->
+<div id="rekapOverlay" class="overlay" hidden>
+  <div class="rekap" role="dialog" aria-modal="true" aria-labelledby="rekapTitle">
+    <h2 id="rekapTitle">REKAP</h2>
+    <p class="sub">Data sudah tersimpan. Kirim rekap ini ke grup WhatsApp.</p>
+    <pre id="rekapText"></pre>
+    <div class="rekap-actions">
+      <button type="button" class="btn btn-share" id="rekapShare">SHARE</button>
+      <button type="button" class="btn btn-alt" id="rekapCopy">Salin teks</button>
+      <button type="button" class="btn btn-alt" id="rekapClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<iframe name="hiddenFrame" id="hiddenFrame" title="pengiriman data" style="display:none"></iframe>
+
+<script>
+  // URL Web App Google Apps Script
+  const SCRIPT_URL = CONFIG.DEALING;
+  const MAX_FILE_MB = 5;
+
+  const form = document.getElementById("dealForm");
+  const btn = document.getElementById("submitBtn");
+  const statusBox = document.getElementById("status");
+  const nominal = document.getElementById("nominal");
+  const rekening = document.getElementById("rekening");
+  const fileInput = document.getElementById("sph");
+
+  // ---------- Tanggal ----------
+  function hariIniISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function formatTanggalID(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : iso;
+  }
+  document.getElementById("tanggal").value = hariIniISO();
+
+  // ---------- Format input ----------
+  nominal.addEventListener("input", () => {
+    const digits = nominal.value.replace(/\D/g, "");
+    nominal.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+  });
+  rekening.addEventListener("input", () => {
+    rekening.value = rekening.value.replace(/\D/g, "");
+  });
+
+  // ---------- Daftar event (saran pengetikan) ----------
+  let daftarEventValid = [];
+  window.isiDaftarEvent = function (list) {
+    if (list && list.error === "AKSES_DITOLAK") { Auth.keluar("Sesi sudah habis. Silakan masuk lagi."); return; }
+    daftarEventValid = list || [];
+    const dl = document.getElementById("daftarEvent");
+    dl.innerHTML = "";
+    (list || []).forEach((nama) => {
+      const opt = document.createElement("option");
+      opt.value = nama;
+      dl.appendChild(opt);
+    });
+  };
+  function muatEvent() {
+    const lama = document.getElementById("skripEvent");
+    if (lama) lama.remove();
+    const s = document.createElement("script");
+    s.id = "skripEvent";
+    s.src = SCRIPT_URL + "?action=events&kode=" + encodeURIComponent(Auth.token()) + "&callback=isiDaftarEvent&t=" + Date.now();
+    s.onerror = () => console.warn("Daftar event gagal dimuat; kolom tetap bisa diisi manual.");
+    document.head.appendChild(s);
+  }
+
+  // ---------- Data vendor (Nomor Rekening -> vendor, bank, pemilik) ----------
+  let vendorMap = {};
+  let autoTerisi = false;
+  const brandEl = document.getElementById("brand");
+  const bankEl = document.getElementById("bank");
+  const pemilikEl = document.getElementById("pemilik");
+  const hintRekening = document.getElementById("hintRekening");
+  const HINT_REK = "Pilih dari daftar Data Vendor, atau ketik nomor rekening baru.";
+
+  function setTerisi(on) {
+    [brandEl, bankEl, pemilikEl].forEach((el) => el.classList.toggle("terisi", on));
+  }
+
+  function isiDariVendor() {
+    const v = vendorMap[rekening.value];
+    if (v) {
+      brandEl.value = v.vendor;
+      bankEl.value = v.bank;
+      pemilikEl.value = v.pemilik;
+      autoTerisi = true;
+      setTerisi(true);
+      hintRekening.textContent = "Terisi otomatis dari Data Vendor. Periksa kembali, ubah bila perlu.";
+    } else if (autoTerisi) {
+      brandEl.value = "";
+      bankEl.value = "";
+      pemilikEl.value = "";
+      autoTerisi = false;
+      setTerisi(false);
+      hintRekening.textContent = HINT_REK;
+    }
+  }
+
+  window.isiDaftarVendor = function (list) {
+    if (list && list.error === "AKSES_DITOLAK") { Auth.keluar("Sesi sudah habis. Silakan masuk lagi."); return; }
+    vendorMap = {};
+    const dl = document.getElementById("daftarRekening");
+    dl.innerHTML = "";
+    (list || []).forEach((v) => {
+      vendorMap[v.rekening] = v;
+      const opt = document.createElement("option");
+      opt.value = v.rekening;
+      opt.label = v.vendor + (v.bank ? " - " + v.bank : "");
+      dl.appendChild(opt);
+    });
+    isiDariVendor();
+  };
+
+  function muatVendor() {
+    const lama = document.getElementById("skripVendor");
+    if (lama) lama.remove();
+    const s = document.createElement("script");
+    s.id = "skripVendor";
+    s.src = SCRIPT_URL + "?action=vendors&kode=" + encodeURIComponent(Auth.token()) + "&callback=isiDaftarVendor&t=" + Date.now();
+    s.onerror = () => console.warn("Daftar vendor gagal dimuat; data vendor diisi manual.");
+    document.head.appendChild(s);
+  }
+  rekening.addEventListener("input", isiDariVendor);
+
+  // ---------- Log 10 pengajuan terbaru ----------
+  const logBody = document.getElementById("logBody");
+  const logStatus = document.getElementById("logStatus");
+  let sorotBaru = false;
+  let logTimer = null;
+
+  function sel(teks, kelas) {
+    const td = document.createElement("td");
+    td.textContent = teks;
+    if (kelas) td.className = kelas;
+    return td;
+  }
+
+  window.isiLog = function (rows) {
+    if (rows && rows.error === "AKSES_DITOLAK") { Auth.keluar("Sesi sudah habis. Silakan masuk lagi."); return; }
+    clearTimeout(logTimer);
+    logBody.innerHTML = "";
+    if (!rows || !rows.length) {
+      const tr = document.createElement("tr");
+      const td = sel("Belum ada pengajuan.", "kosong");
+      td.colSpan = 6;
+      tr.appendChild(td);
+      logBody.appendChild(tr);
+    } else {
+      rows.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        if (sorotBaru && i === 0) tr.className = "baru";
+        tr.appendChild(sel(r.tanggal || ""));
+        tr.appendChild(sel(r.requestor || ""));
+        tr.appendChild(sel(r.event || ""));
+        tr.appendChild(sel(r.tipe || ""));
+        tr.appendChild(sel(r.vendor || ""));
+        tr.appendChild(sel("Rp " + Number(r.nominal || 0).toLocaleString("id-ID"), "num"));
+        logBody.appendChild(tr);
+      });
+    }
+    const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    logStatus.textContent = "20 pengajuan terbaru. Diperbarui " + jam;
+  };
+
+  function muatLog(sorot) {
+    sorotBaru = !!sorot;
+    logStatus.textContent = "Memuat...";
+    const lama = document.getElementById("skripLog");
+    if (lama) lama.remove();
+    clearTimeout(logTimer);
+    const s = document.createElement("script");
+    s.id = "skripLog";
+    s.src = SCRIPT_URL + "?action=log&kode=" + encodeURIComponent(Auth.token()) + "&callback=isiLog&t=" + Date.now();
+    s.onerror = gagalLog;
+    document.head.appendChild(s);
+    // Jika skrip termuat tapi bukan data log (mis. kode Apps Script belum diperbarui)
+    logTimer = setTimeout(gagalLog, 15000);
+  }
+  function gagalLog() {
+    clearTimeout(logTimer);
+    logStatus.textContent = "Log belum bisa dimuat. Coba muat ulang.";
+  }
+  document.getElementById("logRefresh").addEventListener("click", () => muatLog(false));
+
+  // ---------- Popup rekap ----------
+  const overlay = document.getElementById("rekapOverlay");
+  const rekapText = document.getElementById("rekapText");
+  const btnShare = document.getElementById("rekapShare");
+  const btnCopy = document.getElementById("rekapCopy");
+  const btnClose = document.getElementById("rekapClose");
+  let rekapSaatIni = null;
+
+  function barisRekap(d) {
+    return [
+      ["Tanggal", d.tanggal],
+      ["Requestor", d.requestor],
+      ["Tag Event", d.event],
+      ["Keterangan", d.keterangan],
+      ["Tipe Pembayaran", d.tipe],
+      ["Nominal", d.nominal],
+      ["Vendor", d.vendor],
+      ["Nama Bank", d.bank],
+      ["No Rekening", d.rekening],
+      ["Nama Pemilik Rek", d.pemilik]
+    ];
+  }
+  function teksIsi(d) {
+    const baris = barisRekap(d);
+    if (d.kode) baris.unshift(["Kode", d.kode]);
+    return baris.map((b) => b[0] + " : " + b[1]).join("\n");
+  }
+  function teksUntukWA(d) {
+    return "*REKAP PENGAJUAN*\n" + teksIsi(d);
+  }
+
+  function bukaRekap(d) {
+    rekapSaatIni = d;
+    rekapText.textContent = teksIsi(d);
+    btnCopy.textContent = "Salin teks";
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    btnShare.focus();
+  }
+  function tutupRekap() {
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    btn.focus();
+  }
+
+  btnShare.addEventListener("click", () => {
+    if (!rekapSaatIni) return;
+    const url = "https://wa.me/?text=" + encodeURIComponent(teksUntukWA(rekapSaatIni));
+    window.open(url, "_blank", "noopener");
+  });
+
+  btnCopy.addEventListener("click", async () => {
+    if (!rekapSaatIni) return;
+    const teks = teksUntukWA(rekapSaatIni);
+    try {
+      await navigator.clipboard.writeText(teks);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    btnCopy.textContent = "Tersalin";
+    setTimeout(() => { btnCopy.textContent = "Salin teks"; }, 2000);
+  });
+
+  btnClose.addEventListener("click", tutupRekap);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) tutupRekap(); });
+  document.addEventListener("keydown", (e) => {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") { tutupRekap(); return; }
+    if (e.key === "Tab") {
+      const f = [btnShare, btnCopy, btnClose];
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  // ---------- Pengiriman ----------
+  // Kirim lewat form HTML biasa ke iframe tersembunyi (tidak terkena batasan fetch/CORS),
+  // lalu tunggu konfirmasi (postMessage) dari Apps Script.
+  function kirimViaForm(fields) {
+    return new Promise((resolve, reject) => {
+      const f = document.createElement("form");
+      f.method = "POST";
+      f.action = SCRIPT_URL;
+      f.target = "hiddenFrame";
+      f.style.display = "none";
+      fields = Object.assign({ kode: Auth.token() }, fields);   // token login ikut dikirim
+      Object.keys(fields).forEach((k) => {
+        const i = document.createElement("input");
+        i.type = "hidden";
+        i.name = k;
+        i.value = fields[k];
+        f.appendChild(i);
+      });
+      document.body.appendChild(f);
+
+      function cleanup() {
+        clearTimeout(timer);
+        window.removeEventListener("message", onMsg);
+        f.remove();
+      }
+      function onMsg(ev) {
+        const okOrigin = ev.origin.indexOf("googleusercontent.com") > -1 || ev.origin.indexOf("script.google.com") > -1;
+        if (!okOrigin || !ev.data || ev.data.source !== "dealing-form") return;
+        cleanup();
+        if (ev.data.ok) resolve(ev.data.kode || "");
+        else if (ev.data.error === "AKSES_DITOLAK") Auth.keluar("Sesi sudah habis. Silakan masuk lagi.");
+        else if (ev.data.error === "PERAN_DITOLAK") reject(new Error("SERVER: akun Anda tidak punya izin untuk mengirim data ini."));
+        else reject(new Error("SERVER: " + (ev.data.error || "data ditolak")));
+      }
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("TIMEOUT"));
+      }, 60000);
+
+      window.addEventListener("message", onMsg);
+      f.submit();
+    });
+  }
+
+  function showStatus(type, text) {
+    statusBox.className = "status " + type;
+    statusBox.textContent = text;
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = () => reject(new Error("Gagal membaca file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    statusBox.className = "status";
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (SCRIPT_URL.indexOf("PASTE_") === 0) {
+      showStatus("err", "URL Google Apps Script belum diisi. Ganti SCRIPT_URL di bagian bawah file.");
+      return;
+    }
+
+    const file = fileInput.files[0];
+    if (file && file.size > MAX_FILE_MB * 1024 * 1024) {
+      showStatus("err", "Ukuran file melebihi " + MAX_FILE_MB + " MB. Kecilkan file lalu coba lagi.");
+      return;
+    }
+
+    // Nama event harus dipilih dari daftar Master Data (jika daftar berhasil dimuat)
+    if (daftarEventValid.length) {
+      const input = form.event.value.trim().toLowerCase();
+      const cocok = daftarEventValid.find((n) => String(n).trim().toLowerCase() === input);
+      if (!cocok) {
+        showStatus("err", "Nama Event / Tagging harus dipilih dari daftar Master Data. Ketik beberapa huruf lalu pilih dari daftar yang muncul.");
+        form.event.focus();
+        return;
+      }
+      form.event.value = cocok; // samakan penulisan dengan Master Data
+    }
+
+    btn.disabled = true;
+    btn.textContent = "MENGIRIM...";
+
+    // Simpan isi rekap sebelum form dikosongkan
+    const rekap = {
+      tanggal: formatTanggalID(form.tanggal.value),
+      requestor: form.requestor.value.trim(),
+      event: form.event.value.trim(),
+      keterangan: form.keterangan.value.trim(),
+      tipe: form.tipe.value,
+      nominal: "Rp " + nominal.value,
+      vendor: form.brand.value.trim(),
+      bank: form.bank.value.trim(),
+      rekening: rekening.value,
+      pemilik: form.pemilik.value.trim()
+    };
+
+    try {
+      const data = new URLSearchParams();
+      data.set("tanggal", form.tanggal.value);
+      data.set("requestor", rekap.requestor);
+      data.set("event", rekap.event);
+      data.set("keterangan", rekap.keterangan);
+      data.set("tipe", rekap.tipe);
+      data.set("nominal", nominal.value.replace(/\D/g, ""));
+      data.set("brand", rekap.vendor);
+      data.set("bank", rekap.bank);
+      data.set("rekening", rekap.rekening);
+      data.set("pemilik", rekap.pemilik);
+      data.set("website", form.website.value);
+      if (file) {
+        data.set("fileName", file.name);
+        data.set("fileType", file.type);
+        data.set("fileData", await readFileAsBase64(file));
+      }
+
+      const kode = await kirimViaForm(Object.fromEntries(data));
+      rekap.kode = kode;
+
+      showStatus("ok", "Data pengajuan berhasil dikirim dan tersimpan." + (kode ? " Kode: " + kode : ""));
+      form.reset();
+      nominal.value = "";
+      document.getElementById("tanggal").value = hariIniISO();
+      autoTerisi = false;
+      setTerisi(false);
+      hintRekening.textContent = HINT_REK;
+
+      muatEvent();      // segarkan daftar event
+      muatLog(true);    // segarkan log; baris terbaru disorot
+      bukaRekap(rekap); // tampilkan popup rekap + tombol share WhatsApp
+    } catch (err) {
+      console.error("Pengiriman bermasalah:", err);
+      if (String(err.message).indexOf("SERVER:") === 0) {
+        showStatus("err", "Server menolak data. " + err.message.replace("SERVER: ", "") + " Data belum tersimpan.");
+      } else {
+        showStatus("err", "Belum ada konfirmasi dari server setelah 60 detik. Cek log di samping dulu sebelum mengirim ulang, karena data bisa saja sudah masuk.");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "SUBMIT";
+    }
+  });
+
+  // Muat data awal
+  muatEvent();
+  muatVendor();
+  muatLog(false);
+</script>
+</body>
+</html>

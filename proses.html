@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Universal Realisasi Transaksi</title>
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --line: #bdbdbd;
+    --yellow: #ffff00;
+    --gold: #ffd700;
+    --red: #d90000;
+    --red-dark: #a80000;
+    --green: #0a7a3b;
+    --green-dark: #075c2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f1f1f1;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  [hidden] { display: none !important; }
+
+  .judul {
+    background: var(--red); color: #fff; margin: 0;
+    padding: 12px 16px; font-size: 17px; letter-spacing: .04em; text-align: center;
+  }
+  main {
+    max-width: 1300px; margin: 0 auto; padding: 14px 12px 40px;
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); padding: 14px 16px; }
+  .panel-saldo { position: sticky; top: 56px; }
+  @media (max-width: 900px) { .panel-saldo { position: static; } }
+
+  .row { display: grid; grid-template-columns: 190px 1fr; gap: 8px; padding: 6px 0; align-items: start; }
+  .row > label { font-weight: 700; padding-top: 8px; }
+  .bintang { color: var(--red); }
+  .desc { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    .row > label { padding-top: 0; }
+  }
+
+  input[type=text], input[type=date], input[type=password], select, textarea {
+    width: 100%; font: inherit; padding: 8px 10px;
+    border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input.otomatis { background: #f4f8ff; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid #1a73e8; outline-offset: 1px;
+  }
+
+  /* Cari transaksi (combobox) */
+  .cari { position: relative; }
+  .dd {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
+    background: #fff; border: 1px solid #888; border-top: 0;
+    max-height: 280px; overflow: auto; box-shadow: 0 6px 12px rgba(0,0,0,.2);
+  }
+  .dd .item { padding: 8px 10px; font-size: 13px; border-bottom: 1px solid #eee; cursor: pointer; word-break: break-word; }
+  .dd .item:hover, .dd .item.aktif { background: #fff7a8; }
+  .dd .info { padding: 8px 10px; font-size: 12px; color: var(--muted); background: #fafafa; }
+
+  .btn {
+    font: inherit; font-weight: 700; border: 0; border-radius: 3px;
+    padding: 11px 18px; cursor: pointer;
+  }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-hijau { background: var(--green); color: #fff; }
+  .btn-hijau:hover:not(:disabled) { background: var(--green-dark); }
+  .btn-merah { background: var(--red); color: #fff; }
+  .btn-merah:hover:not(:disabled) { background: var(--red-dark); }
+  .btn-alt { background: #fff; color: var(--ink); border: 1px solid #888; }
+  .btn-alt:hover:not(:disabled) { background: #eee; }
+  .aksi { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .aksi .btn-hijau { min-width: 180px; }
+
+  .pesan { padding: 10px 12px; margin: 8px 0; font-weight: 600; }
+  .pesan.ok { background: #e5f5ea; color: #0b6b2e; }
+  .pesan.err { background: #fbe9e7; color: #b3261e; }
+  .pesan.info { background: #e8f0fe; color: #174ea6; }
+  .pesan.warn { background: #fff4ce; color: #6b4e00; }
+
+  /* Saldo */
+  .judul-kecil { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .judul-kecil button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid #888; background: #fff; border-radius: 3px; cursor: pointer; }
+  table.saldo { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.saldo th { background: var(--gold); padding: 8px; text-align: center; }
+  table.saldo td { padding: 7px 8px; border-bottom: 1px solid #e3e3e3; }
+  table.saldo td:nth-child(2) { text-align: right; font-weight: 700; color: #0b6b2e; white-space: nowrap; }
+  table.saldo tfoot td { background: var(--gold); font-weight: 700; color: #000; border: 0; padding: 8px; }
+  table.saldo tfoot td:first-child { text-align: center; }
+  table.saldo td.kosong { text-align: center; color: var(--muted); font-weight: 400; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  #gerbang { z-index: 100; background: rgba(0, 0, 0, .8); top: var(--tinggi-menu, 0px); }
+  .dialog { width: 100%; max-width: 620px; max-height: 92vh; overflow: auto; background: #fff; padding: 0; border-radius: 4px; }
+  .dialog.kecil { max-width: 380px; padding: 18px; }
+  .dialog h2 { margin: 0 0 8px; font-size: 17px; }
+  .dialog .kepala { background: var(--gold); padding: 11px 16px; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .05em; }
+  .dialog .badan { padding: 14px 16px; }
+  .dialog .kaki { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #f3f3f3; border-top: 1px solid #ddd; }
+  .dialog label { display: block; font-weight: 700; margin: 10px 0 4px; }
+  .dialog.kecil .btn { width: 100%; margin-top: 12px; }
+  table.preview { width: 100%; border-collapse: collapse; }
+  table.preview td { padding: 6px 8px; border-bottom: 1px solid #e3e3e3; vertical-align: top; word-break: break-word; }
+  table.preview td:first-child { font-weight: 700; width: 42%; }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="menu.js"></script>
+
+<!-- Gerbang kode akses -->
+<div id="gerbang" class="overlay" hidden>
+  <form id="formGerbang" class="dialog kecil" autocomplete="off">
+    <h2>Masuk</h2>
+    <p>Masukkan kode akses untuk membuka halaman proses transaksi.</p>
+    <label for="pin">Kode akses</label>
+    <input id="pin" type="password" autocomplete="current-password" required>
+    <div id="pesanGerbang" class="pesan err" role="alert" hidden></div>
+    <button type="submit" class="btn btn-merah" id="btnMasuk">MASUK</button>
+  </form>
+</div>
+
+<h1 class="judul">FORM UNIVERSAL REALISASI TRANSAKSI</h1>
+
+<main>
+  <!-- ===== KIRI: FORM ===== -->
+  <section class="card" aria-label="Form input">
+    <form id="formProses">
+
+      <div class="row">
+        <label for="kodeUnik">Cari / Transaksi<span class="bintang">*</span></label>
+        <div class="cari">
+          <input id="kodeUnik" type="text" autocomplete="off" placeholder="Ketik atau pilih transaksi..." required
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dd">
+          <div id="dd" class="dd" role="listbox" hidden></div>
+        </div>
+      </div>
+
+      <div id="peringatanKunci" class="pesan err" role="alert" aria-live="assertive" hidden></div>
+
+      <div class="row">
+        <label for="tanggalInput">Tanggal Input</label>
+        <input id="tanggalInput" type="date" required>
+      </div>
+
+      <div class="row">
+        <label for="namaEvent">Nama Event / Tagging<span class="desc">(Otomatis dari Transaksi)</span></label>
+        <input id="namaEvent" type="text" placeholder="Contoh: OFFICE - DIREKTUR" required>
+      </div>
+
+      <div class="row">
+        <label for="namaVendor">Brand / Vendor / Event<span class="desc">(Otomatis dari Transaksi)</span></label>
+        <input id="namaVendor" type="text" placeholder="Nama Brand/Vendor" required>
+      </div>
+
+      <div class="row">
+        <label for="nominalDealing">Nominal Dealing<span class="desc">(Otomatis dari Transaksi)</span></label>
+        <input id="nominalDealing" type="text" inputmode="numeric" value="Rp0" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <label for="nominalTransaksi">Nominal Transaksi<span class="desc">(Otomatis dari Transaksi)</span></label>
+        <input id="nominalTransaksi" type="text" inputmode="numeric" value="Rp0" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <label for="nominalKurang">Nominal Kurang Bayar<span class="desc">(Otomatis dari Transaksi)</span></label>
+        <input id="nominalKurang" type="text" inputmode="numeric" value="Rp0" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <label for="kategoriBiaya">Kategori Biaya<span class="bintang">*</span></label>
+        <select id="kategoriBiaya" required>
+          <option value="" disabled selected>Pilih Kategori</option>
+          <option value="KAS BESAR">KAS BESAR</option>
+          <option value="KAS KECIL">KAS KECIL</option>
+          <option value="CANCELLATION">CANCELLATION</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="sumberRekening">Sumber Rekening<span class="bintang">*</span></label>
+        <select id="sumberRekening" required>
+          <option value="" disabled selected>Pilih Kategori Terlebih Dahulu</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="debitKredit">Debet / Kredit<span class="bintang">*</span></label>
+        <select id="debitKredit" required>
+          <option value="" disabled selected>Pilih Posisi</option>
+          <option value="DEBET">DEBET</option>
+          <option value="KREDIT">KREDIT</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="jenisPembayaran">Jenis Pembayaran<span class="bintang">*</span></label>
+        <select id="jenisPembayaran" required>
+          <option value="" disabled selected>Memuat...</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="tanggalTransaksi">Tanggal Transaksi<span class="bintang">*</span></label>
+        <input id="tanggalTransaksi" type="date" required>
+      </div>
+
+      <div class="row">
+        <label for="keteranganTransaksi">Keterangan Transaksi<span class="bintang">*</span></label>
+        <input id="keteranganTransaksi" type="text" placeholder="Keterangan transaksi..." required>
+      </div>
+
+      <div class="row">
+        <label for="nominalBayar">Nominal Bayar<span class="bintang">*</span></label>
+        <input id="nominalBayar" type="text" inputmode="numeric" value="Rp0" autocomplete="off" required>
+      </div>
+
+      <div class="row">
+        <label for="note">Note<span class="bintang">*</span></label>
+        <textarea id="note" placeholder="Catatan tambahan..." required></textarea>
+      </div>
+
+      <div id="status" class="pesan info" role="status" aria-live="polite" hidden></div>
+
+      <div class="aksi">
+        <button type="submit" class="btn btn-hijau" id="btnSimpan">Simpan Data</button>
+        <span id="loading" hidden>Menyimpan data &amp; email... mohon tunggu.</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== KANAN: SALDO REKENING ===== -->
+  <aside class="card panel-saldo" aria-label="Saldo rekening">
+    <h2 class="judul-kecil">
+      <span>Saldo Rekening</span>
+      <button type="button" id="btnMuatSaldo">Muat ulang saldo</button>
+    </h2>
+    <table class="saldo">
+      <thead>
+        <tr><th>Nama Akun Rekening Bank</th><th>Saldo Akhir</th></tr>
+      </thead>
+      <tbody id="tbSaldo">
+        <tr><td colspan="2" class="kosong">Memuat data saldo...</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>TOTAL</td><td id="totalSaldo" style="text-align:right">Rp0</td></tr>
+      </tfoot>
+    </table>
+  </aside>
+</main>
+
+<!-- Konfirmasi -->
+<div id="ovKonfirmasi" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="judulKonfirmasi">
+    <div class="kepala" id="judulKonfirmasi">Konfirmasi Pengecekan Data Transaksi</div>
+    <div class="badan">
+      <div id="peringatanKonfirmasi" class="pesan warn" hidden></div>
+      <table class="preview" id="tbPreview"></table>
+    </div>
+    <div class="kaki">
+      <button type="button" class="btn btn-merah" id="btnBatal">Batal / Perbaiki</button>
+      <button type="button" class="btn btn-hijau" id="btnYa">Ya, Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<iframe name="hiddenFrame" id="hiddenFrame" title="pengiriman data" style="display:none"></iframe>
+
+<script>
+(function () {
+  "use strict";
+
+  // URL Web App Google Apps Script (proyek yang berisi fungsi form universal)
+  const SCRIPT_URL = CONFIG.PROSES;
+  const KUNCI_PIN = "prosesPin";
+  const BATAS_DAFTAR = 100;
+
+  const $ = (id) => document.getElementById(id);
+  let pin = Auth.token();   // token login (bukan lagi kode akses)
+
+  const state = {
+    master: { rekeningList: [], jenisPembayaranList: [] },
+    daftar: [],
+    kunci: null,        // {batal, terisi:{jenis: nominal}, kurang} dari transaksi yang dipilih
+    kunciTeks: "",
+    nilai: { nominalDealing: 0, nominalTransaksi: 0, nominalKurang: 0, nominalBayar: 0 }
+  };
+
+  // ---------- Util ----------
+  function rupiah(n) {
+    const x = Math.round(Number(n) || 0);
+    return "Rp" + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function hariIni() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function pesanError(kode) {
+    switch (kode) {
+      case "AKSES_DITOLAK": return "Sesi tidak valid atau sudah habis. Silakan masuk lagi.";
+      case "PERAN_DITOLAK": return "Akun Anda tidak punya izin untuk tindakan ini.";
+      case "TERKUNCI": return "Terlalu banyak percobaan salah. Coba lagi sekitar 10 menit lagi.";
+      case "KODE_BELUM_DIATUR": return "Kode akses di Apps Script belum diatur (KODE_AKSES_PROSES masih bawaan).";
+      default: return kode || "Terjadi kesalahan.";
+    }
+  }
+  function setStatus(teks, jenis) {
+    const el = $("status");
+    if (!teks) { el.hidden = true; return; }
+    el.className = "pesan " + (jenis || "info");
+    el.textContent = teks;
+    el.hidden = false;
+  }
+
+  // ---------- Gerbang kode akses ----------
+  function tampilGerbang(pesan) {
+    Auth.keluar(pesan || "");   // gerbang kode akses diganti halaman login
+  }
+  function keluarKarenaAkses() {
+    pin = "";
+    Auth.keluar("Sesi tidak valid atau sudah habis. Silakan masuk lagi.");
+  }
+  $("formGerbang").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = $("pin").value.trim();
+    if (!v) return;
+    const btn = $("btnMasuk");
+    btn.disabled = true; btn.textContent = "MEMERIKSA...";
+    pin = v;
+    try {
+      await panggil("ping");
+      try { sessionStorage.setItem(KUNCI_PIN, pin); } catch (_) {}
+      $("gerbang").hidden = true;
+      muatSemua();
+    } catch (err) {
+      pin = "";
+      tampilGerbang(err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "MASUK";
+    }
+  });
+
+  // ---------- Komunikasi: GET lewat <script> (JSONP) ----------
+  let urut = 0;
+  function panggil(action, params) {
+    return new Promise((resolve, reject) => {
+      if (SCRIPT_URL.indexOf("PASTE_") === 0) { reject(new Error("SCRIPT_URL belum diisi di file HTML.")); return; }
+      const nama = "__jp" + (++urut) + "_" + Date.now();
+      const s = document.createElement("script");
+      const t = setTimeout(() => { bersih(); reject(new Error("Server tidak merespons. Coba lagi.")); }, 60000);
+      function bersih() { clearTimeout(t); window[nama] = function () {}; s.remove(); }
+      window[nama] = (res) => {
+        bersih();
+        if (res && res.ok) { resolve(res); return; }
+        const kode = res && res.error;
+        if (kode === "AKSES_DITOLAK" && action !== "ping") keluarKarenaAkses();
+        reject(new Error(pesanError(kode)));
+      };
+      s.onerror = () => { bersih(); reject(new Error("Tidak bisa menghubungi server.")); };
+      const q = new URLSearchParams(Object.assign({ action: action, kode: pin, callback: nama, t: Date.now() }, params || {}));
+      s.src = SCRIPT_URL + "?" + q.toString();
+      document.head.appendChild(s);
+    });
+  }
+
+  // ---------- Komunikasi: POST lewat form + iframe tersembunyi ----------
+  function kirimPost(aksi, payload) {
+    return new Promise((resolve, reject) => {
+      if (SCRIPT_URL.indexOf("PASTE_") === 0) { reject(new Error("SCRIPT_URL belum diisi di file HTML.")); return; }
+      const reqId = String(Date.now()) + Math.random().toString(36).slice(2, 7);
+      const f = document.createElement("form");
+      f.method = "POST"; f.action = SCRIPT_URL; f.target = "hiddenFrame"; f.style.display = "none";
+      const tambah = (k, v) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); };
+      tambah("aksi", aksi); tambah("kode", pin); tambah("reqId", reqId); tambah("payload", JSON.stringify(payload));
+      document.body.appendChild(f);
+
+      function bersih() { clearTimeout(timer); window.removeEventListener("message", onMsg); f.remove(); }
+      function onMsg(ev) {
+        const okOrigin = ev.origin.indexOf("googleusercontent.com") > -1 || ev.origin.indexOf("script.google.com") > -1;
+        const d = ev.data;
+        if (!okOrigin || !d || d.source !== "proses-app" || d.reqId !== reqId) return;
+        bersih();
+        if (d.ok) { resolve(d); return; }
+        if (d.error === "AKSES_DITOLAK") keluarKarenaAkses();
+        reject(new Error(pesanError(d.error)));
+      }
+      const timer = setTimeout(() => {
+        bersih();
+        reject(new Error("Belum ada konfirmasi dari server setelah 60 detik. Cek sheet tujuan dulu sebelum mengulang, karena data bisa saja sudah tersimpan."));
+      }, 60000);
+      window.addEventListener("message", onMsg);
+      f.submit();
+    });
+  }
+
+  // ---------- Input rupiah ----------
+  const KOLOM_RUPIAH = ["nominalDealing", "nominalTransaksi", "nominalKurang", "nominalBayar"];
+  function setRupiah(id, n) {
+    const x = Math.round(Number(n) || 0);
+    state.nilai[id] = x;
+    $(id).value = rupiah(x);
+  }
+  KOLOM_RUPIAH.forEach((id) => {
+    $(id).addEventListener("input", () => {
+      const bersih = $(id).value.replace(/[^0-9]/g, "");
+      setRupiah(id, bersih ? parseInt(bersih, 10) : 0);
+    });
+    $(id).addEventListener("focus", () => { if (state.nilai[id] === 0) $(id).select(); });
+  });
+
+  // ---------- Kunci: jenis pembayaran tidak ganda, nominal tidak melebihi kekurangan, transaksi batal ----------
+  function ketTerisi(k, j) {
+    const n = k.terisi[j];
+    return n >= 1 ? " (" + rupiah(n) + ")" : "";
+  }
+  function terapkanKunci() {
+    const k = state.kunci;
+    const s = $("jenisPembayaran");
+    Array.prototype.forEach.call(s.options, (o) => {
+      if (!o.value) return;
+      if (o.dataset.asli === undefined) o.dataset.asli = o.textContent;
+      const sudah = !!(k && k.terisi && k.terisi[o.value] > 0);
+      o.disabled = sudah || !!(k && k.batal);
+      o.textContent = k && k.batal ? o.dataset.asli + " \u2014 transaksi dibatalkan"
+        : sudah ? o.dataset.asli + " \u2014 sudah dibayar" + ketTerisi(k, o.value) : o.dataset.asli;
+    });
+    if (s.selectedIndex > 0 && s.options[s.selectedIndex].disabled) s.selectedIndex = 0;
+    perbaruiKunci();
+  }
+  function hapusKunci() { state.kunci = null; state.kunciTeks = ""; terapkanKunci(); }
+  // Daftar pelanggaran aturan kunci untuk isian saat ini
+  function masalahKunci() {
+    const k = state.kunci;
+    if (!k) return [];
+    if (k.batal) return ["Transaksi sudah dibatalkan."];
+    const m = [];
+    const j = $("jenisPembayaran").value;
+    if (j && k.terisi[j] > 0) m.push(j + " sudah dibayar" + ketTerisi(k, j) + ". Tidak boleh diinput dua kali, pilih jenis pembayaran lain.");
+    if (state.nilai.nominalBayar > k.kurang) m.push("Nominal Bayar (" + rupiah(state.nilai.nominalBayar) + ") melebihi Nominal Kurang Bayar (" + rupiah(k.kurang) + ").");
+    return m;
+  }
+  function perbaruiKunci() {
+    const el = $("peringatanKunci");
+    const m = masalahKunci();
+    const k = state.kunci;
+    if (m.length) {
+      el.className = "pesan err"; el.textContent = m.join(" "); el.hidden = false;
+    } else if (k && Object.keys(k.terisi).length) {
+      el.className = "pesan info";
+      el.textContent = "Sudah dibayar: " + Object.keys(k.terisi).map((j) => j + ketTerisi(k, j)).join(", ") + ". Kekurangan saat ini " + rupiah(k.kurang) + ".";
+      el.hidden = false;
+    } else {
+      el.hidden = true; el.textContent = "";
+    }
+  }
+  $("jenisPembayaran").addEventListener("change", perbaruiKunci);
+  $("nominalBayar").addEventListener("input", perbaruiKunci);
+
+  // ---------- Master data ----------
+  function isiJenisPembayaran(list) {
+    const s = $("jenisPembayaran");
+    s.innerHTML = "";
+    const o0 = document.createElement("option");
+    o0.value = ""; o0.disabled = true; o0.defaultSelected = true; o0.selected = true; o0.textContent = "Pilih Jenis Pembayaran";
+    s.appendChild(o0);
+    (list || []).forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = v; s.appendChild(o); });
+    terapkanKunci();
+  }
+
+  $("kategoriBiaya").addEventListener("change", () => {
+    const kat = $("kategoriBiaya").value.toUpperCase();
+    const s = $("sumberRekening");
+    s.innerHTML = "";
+    const o0 = document.createElement("option");
+    o0.value = ""; o0.disabled = true; o0.defaultSelected = true; o0.selected = true; o0.textContent = "Pilih Rekening";
+    s.appendChild(o0);
+    const cocok = (state.master.rekeningList || []).filter((x) => String(x.kategori).toUpperCase() === kat);
+    if (!cocok.length) {
+      const o = document.createElement("option");
+      o.value = ""; o.disabled = true; o.textContent = "Tidak ada rekening untuk kategori ini";
+      s.appendChild(o);
+    } else {
+      cocok.forEach((x) => { const o = document.createElement("option"); o.value = x.rekening; o.textContent = x.rekening; s.appendChild(o); });
+    }
+  });
+
+  async function muatMaster() {
+    try {
+      const res = await panggil("master");
+      state.master = res.data || { rekeningList: [], jenisPembayaranList: [] };
+      isiJenisPembayaran(state.master.jenisPembayaranList);
+      if ($("kategoriBiaya").value) $("kategoriBiaya").dispatchEvent(new Event("change"));
+    } catch (e) {
+      setStatus("Data master gagal dimuat: " + e.message, "err");
+    }
+  }
+
+  // ---------- Saldo ----------
+  async function muatSaldo() {
+    const tb = $("tbSaldo");
+    try {
+      const res = await panggil("saldo");
+      const d = res.data || { accounts: [], grandTotalFormatted: "Rp0" };
+      tb.innerHTML = "";
+      (d.accounts || []).forEach((a) => {
+        const tr = document.createElement("tr");
+        const c1 = document.createElement("td"); c1.textContent = a.name;
+        const c2 = document.createElement("td"); c2.textContent = a.formattedSaldo;
+        tr.appendChild(c1); tr.appendChild(c2);
+        tb.appendChild(tr);
+      });
+      if (!(d.accounts || []).length) {
+        tb.innerHTML = '<tr><td colspan="2" class="kosong">Belum ada data saldo.</td></tr>';
+      }
+      $("totalSaldo").textContent = d.grandTotalFormatted || "Rp0";
+    } catch (e) {
+      tb.innerHTML = "";
+      const tr = document.createElement("tr");
+      const c = document.createElement("td");
+      c.colSpan = 2; c.className = "kosong"; c.textContent = "Saldo gagal dimuat: " + e.message;
+      tr.appendChild(c); tb.appendChild(tr);
+    }
+  }
+  $("btnMuatSaldo").addEventListener("click", muatSaldo);
+
+  // ---------- Cari / Transaksi (combobox) ----------
+  const inKode = $("kodeUnik");
+  const dd = $("dd");
+  let aktif = -1;
+
+  function itemDropdown() { return Array.prototype.slice.call(dd.querySelectorAll(".item")); }
+  function tutupDropdown() { dd.hidden = true; inKode.setAttribute("aria-expanded", "false"); aktif = -1; }
+  function setAktif(i) {
+    const items = itemDropdown();
+    if (!items.length) return;
+    aktif = (i + items.length) % items.length;
+    items.forEach((el, k) => { el.classList.toggle("aktif", k === aktif); el.setAttribute("aria-selected", String(k === aktif)); });
+    items[aktif].scrollIntoView({ block: "nearest" });
+  }
+  function bukaDropdown() {
+    const kw = inKode.value.toLowerCase().trim();
+    const hasil = state.daftar.filter((it) => !kw || String(it.text).toLowerCase().indexOf(kw) > -1);
+    dd.innerHTML = "";
+    aktif = -1;
+    hasil.slice(0, BATAS_DAFTAR).forEach((it) => {
+      const d = document.createElement("div");
+      d.className = "item"; d.setAttribute("role", "option");
+      d.textContent = it.text;
+      d.addEventListener("mousedown", (e) => { e.preventDefault(); pilihTransaksi(it); });
+      dd.appendChild(d);
+    });
+    if (!hasil.length) {
+      const i = document.createElement("div");
+      i.className = "info"; i.textContent = state.daftar.length ? "Tidak ada transaksi yang cocok." : "Daftar transaksi belum dimuat.";
+      dd.appendChild(i);
+    } else if (hasil.length > BATAS_DAFTAR) {
+      const i = document.createElement("div");
+      i.className = "info"; i.textContent = "Menampilkan " + BATAS_DAFTAR + " dari " + hasil.length + ". Ketik untuk mempersempit.";
+      dd.appendChild(i);
+    }
+    dd.hidden = false;
+    inKode.setAttribute("aria-expanded", "true");
+  }
+  inKode.addEventListener("input", () => { if (state.kunciTeks && inKode.value !== state.kunciTeks) hapusKunci(); });
+  inKode.addEventListener("input", bukaDropdown);
+  inKode.addEventListener("focus", bukaDropdown);
+  inKode.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (dd.hidden) bukaDropdown(); setAktif(aktif + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (dd.hidden) bukaDropdown(); setAktif(aktif - 1); }
+    else if (e.key === "Enter" && !dd.hidden && aktif >= 0) {
+      e.preventDefault();
+      const el = itemDropdown()[aktif];
+      const it = state.daftar.find((x) => x.text === el.textContent);
+      if (it) pilihTransaksi(it);
+    } else if (e.key === "Escape") { tutupDropdown(); }
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cari")) tutupDropdown(); });
+
+  function pilihTransaksi(it) {
+    inKode.value = it.text;
+    inKode.setCustomValidity("");
+    tutupDropdown();
+    tarikDetail(it.text);
+  }
+
+  async function tarikDetail(teks, pertahankanStatus) {
+    if (!pertahankanStatus) setStatus("Mengambil detail transaksi...", "info");
+    try {
+      const res = await panggil("detail", { val: teks });
+      const d = res.data;
+      if (d) {
+        if (d.tanggalInput) $("tanggalInput").value = d.tanggalInput;
+        if (d.namaEvent) $("namaEvent").value = d.namaEvent;
+        if (d.namaVendor) $("namaVendor").value = d.namaVendor;
+        setRupiah("nominalDealing", d.nominalDealing);
+        setRupiah("nominalTransaksi", d.nominalTransaksi);
+        setRupiah("nominalKurang", d.nominalKurang);
+        ["namaEvent", "namaVendor", "nominalDealing", "nominalTransaksi", "nominalKurang"].forEach((id) => $(id).classList.add("otomatis"));
+        state.kunci = { batal: !!d.batal, terisi: d.jenisTerisi || {}, kurang: Math.round(Number(d.nominalKurang) || 0) };
+        state.kunciTeks = teks;
+        terapkanKunci();
+      } else {
+        hapusKunci();
+      }
+      if (!pertahankanStatus) setStatus("", "");
+    } catch (e) {
+      if (!pertahankanStatus) setStatus("Detail transaksi gagal dimuat: " + e.message, "err");
+    }
+  }
+
+  async function muatDaftar() {
+    try {
+      const res = await panggil("daftar");
+      state.daftar = (res.data || []).filter((x) => x && x.text);
+    } catch (e) {
+      setStatus("Daftar transaksi gagal dimuat: " + e.message, "err");
+    }
+  }
+
+  async function muatSemua() {
+    $("tanggalInput").value = hariIni();
+    $("tanggalTransaksi").value = hariIni();
+    await Promise.all([muatMaster(), muatSaldo(), muatDaftar()]);
+  }
+
+  // ---------- Konfirmasi & simpan ----------
+  function ambilData() {
+    return {
+      kodeUnik: $("kodeUnik").value,
+      tanggalInput: $("tanggalInput").value,
+      namaEvent: $("namaEvent").value,
+      namaVendor: $("namaVendor").value,
+      nominalDealing: String(state.nilai.nominalDealing),
+      nominalTransaksi: String(state.nilai.nominalTransaksi),
+      nominalKurang: String(state.nilai.nominalKurang),
+      kategoriBiaya: $("kategoriBiaya").value,
+      sumberRekening: $("sumberRekening").value,
+      debitKredit: $("debitKredit").value,
+      jenisPembayaran: $("jenisPembayaran").value,
+      tanggalTransaksi: $("tanggalTransaksi").value,
+      keteranganTransaksi: $("keteranganTransaksi").value,
+      nominalBayar: String(state.nilai.nominalBayar),
+      note: $("note").value
+    };
+  }
+
+  $("formProses").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Transaksi harus dipilih dari daftar (jika daftar berhasil dimuat)
+    const teks = inKode.value.trim();
+    if (state.daftar.length && !state.daftar.some((x) => x.text === teks)) {
+      inKode.setCustomValidity("Pilih transaksi dari daftar yang muncul.");
+      inKode.reportValidity();
+      inKode.setCustomValidity("");
+      return;
+    }
+    if (!$("sumberRekening").value) {
+      $("sumberRekening").reportValidity();
+      return;
+    }
+
+    const mk = masalahKunci();
+    if (mk.length) {
+      perbaruiKunci();
+      setStatus("Tidak bisa disimpan: " + mk.join(" "), "err");
+      $("peringatanKunci").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    setStatus("", "");
+
+    const d = ambilData();
+    const pasangan = [
+      ["Cari / Transaksi", d.kodeUnik],
+      ["Tanggal Input", d.tanggalInput],
+      ["Nama Event / Tagging", d.namaEvent],
+      ["Brand / Vendor / Event", d.namaVendor],
+      ["Nominal Dealing", $("nominalDealing").value],
+      ["Nominal Transaksi", $("nominalTransaksi").value],
+      ["Nominal Kurang Bayar", $("nominalKurang").value],
+      ["Kategori Biaya", d.kategoriBiaya],
+      ["Sumber Rekening", d.sumberRekening],
+      ["Debet / Kredit", d.debitKredit],
+      ["Jenis Pembayaran", d.jenisPembayaran],
+      ["Tanggal Transaksi", d.tanggalTransaksi],
+      ["Keterangan Transaksi", d.keteranganTransaksi],
+      ["Nominal Bayar", $("nominalBayar").value],
+      ["Note", d.note]
+    ];
+    const tb = $("tbPreview");
+    tb.innerHTML = "";
+    pasangan.forEach((p) => {
+      const tr = document.createElement("tr");
+      const a = document.createElement("td"); a.textContent = p[0];
+      const b = document.createElement("td"); b.textContent = p[1] || "-";
+      tr.appendChild(a); tr.appendChild(b);
+      tb.appendChild(tr);
+    });
+
+    const w = [];
+    if (state.nilai.nominalBayar === 0) w.push("Nominal Bayar masih Rp0.");
+    if (state.nilai.nominalKurang > 0 && state.nilai.nominalBayar > state.nilai.nominalKurang) w.push("Nominal Bayar lebih besar daripada Nominal Kurang Bayar.");
+    const pw = $("peringatanKonfirmasi");
+    pw.textContent = w.length ? "Periksa kembali: " + w.join(" ") : "";
+    pw.hidden = !w.length;
+
+    $("ovKonfirmasi").hidden = false;
+    $("btnYa").focus();
+  });
+
+  function tutupKonfirmasi() { $("ovKonfirmasi").hidden = true; }
+  $("btnBatal").addEventListener("click", tutupKonfirmasi);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("ovKonfirmasi").hidden) tutupKonfirmasi(); });
+
+  function kosongkanForm() {
+    $("formProses").reset();
+    KOLOM_RUPIAH.forEach((id) => setRupiah(id, 0));
+    ["namaEvent", "namaVendor", "nominalDealing", "nominalTransaksi", "nominalKurang"].forEach((id) => $(id).classList.remove("otomatis"));
+    $("tanggalInput").value = hariIni();
+    $("tanggalTransaksi").value = hariIni();
+    const s = $("sumberRekening");
+    s.innerHTML = '<option value="" disabled selected>Pilih Kategori Terlebih Dahulu</option>';
+    hapusKunci();
+  }
+
+  $("btnYa").addEventListener("click", async () => {
+    const data = ambilData();
+    tutupKonfirmasi();
+    $("btnSimpan").disabled = true;
+    $("loading").hidden = false;
+    setStatus("", "");
+    try {
+      const res = await kirimPost("simpan", data);
+      kosongkanForm();
+      setStatus(res.message || "Data berhasil disimpan.", "ok");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      muatSaldo();
+      muatDaftar();
+    } catch (e) {
+      setStatus("Gagal menyimpan: " + e.message, "err");
+      if ($("kodeUnik").value.trim()) tarikDetail($("kodeUnik").value.trim(), true);
+    } finally {
+      $("btnSimpan").disabled = false;
+      $("loading").hidden = true;
+    }
+  });
+
+  // ---------- Mulai ----------
+  $("tanggalInput").value = hariIni();
+  $("tanggalTransaksi").value = hariIni();
+  (async function mulai() {
+    if (!pin) { tampilGerbang(""); return; }
+    try {
+      await panggil("ping");
+      muatSemua();
+    } catch (err) {
+      pin = "";
+      tampilGerbang(err.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

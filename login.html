@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk - DNK Group</title>
+<style>
+  :root { --ink:#111; --muted:#555; --line:#bdbdbd; --yellow:#ffff00; --red:#d90000; --red-dark:#a80000; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:#f1f1f1; color:var(--ink); font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.4; display:flex; flex-direction:column; }
+  [hidden] { display:none !important; }
+  .atas { background:#1c1c1c; color:#ffd700; font-weight:700; letter-spacing:.06em; font-size:13px; padding:12px 16px; }
+  .tengah { flex:1; display:flex; align-items:center; justify-content:center; padding:20px 14px; }
+  form { width:100%; max-width:380px; background:#fff; border:1px solid var(--line); }
+  form h1 { margin:0; background:var(--red); color:#fff; font-size:16px; letter-spacing:.04em; padding:12px 16px; }
+  .isi { padding:16px; }
+  label { display:block; background:var(--yellow); font-weight:700; padding:4px 8px; margin:12px 0 4px; }
+  label:first-of-type { margin-top:0; }
+  input { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:3px; }
+  input:focus-visible, button:focus-visible { outline:3px solid #1a73e8; outline-offset:1px; }
+  button { width:100%; margin-top:16px; font:inherit; font-weight:700; border:0; border-radius:3px; padding:11px; background:var(--red); color:#fff; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--red-dark); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  .pesan { padding:10px 12px; margin:0 0 12px; font-weight:600; }
+  .pesan.err { background:#fbe9e7; color:#b3261e; }
+  .pesan.info { background:#e8f0fe; color:#174ea6; }
+  .kecil { font-size:12px; color:var(--muted); margin:12px 0 0; }
+</style>
+</head>
+<body>
+<script>window.AUTH_LEWATI = true;</script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+
+<div class="atas">DNK GROUP</div>
+<div class="tengah">
+  <form id="formLogin" autocomplete="on">
+    <h1>MASUK</h1>
+    <div class="isi">
+      <div id="pesan" class="pesan" role="alert" hidden></div>
+      <label for="user">Username</label>
+      <input id="user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="sandi">Kata sandi</label>
+      <input id="sandi" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="btn">MASUK</button>
+      <p class="kecil">Akun dibuat oleh admin. Sesi berakhir otomatis setelah beberapa jam atau saat tab ditutup.</p>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var pesan = document.getElementById("pesan");
+  function tampil(teks, jenis) { pesan.textContent = teks; pesan.className = "pesan " + (jenis || "err"); pesan.hidden = !teks; }
+  if (q.get("pesan")) tampil(q.get("pesan"), "info");
+
+  // Halaman tujuan setelah masuk: hanya nama file lokal (bukan alamat luar)
+  function tujuan(peran) {
+    var n = (q.get("next") || "").toLowerCase();
+    var h = (CONFIG.HALAMAN || []).filter(function (x) { return x.href.toLowerCase() === n; })[0];
+    if (h && Auth.bolehBuka(peran, h)) return h.href;
+    return Auth.halamanAwal(peran);
+  }
+
+  var s = Auth.sesi();
+  if (s) { location.replace(tujuan(s.peran)); return; }
+
+  document.getElementById("formLogin").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("btn");
+    var u = document.getElementById("user").value.trim();
+    var p = document.getElementById("sandi").value;
+    if (!u || !p) return;
+    tampil("");
+    btn.disabled = true; btn.textContent = "MEMERIKSA...";
+    Auth.login(u, p).then(function () {
+      var ss = Auth.sesi();
+      if (!ss) { tampil("Token dari server tidak terbaca."); btn.disabled = false; btn.textContent = "MASUK"; return; }
+      location.replace(tujuan(ss.peran));
+    }).catch(function (err) {
+      tampil(err.message);
+      document.getElementById("sandi").value = "";
+      btn.disabled = false; btn.textContent = "MASUK";
+    });
+  });
+})();
+</script>
+</body>
+</html>
