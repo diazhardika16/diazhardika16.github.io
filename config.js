@@ -10,7 +10,7 @@ window.CONFIG = {
   // Backend tiap halaman
   DEALING:   "https://script.google.com/macros/s/AKfycbzbDDuntrbhNC_-UhyDkzP6D3ICp13iTFFVrHSzAfXcnLc8vG5dobEkduYwRhkXtsDx/exec",
   PENGAJUAN: "https://script.google.com/macros/s/AKfycbzbDDuntrbhNC_-UhyDkzP6D3ICp13iTFFVrHSzAfXcnLc8vG5dobEkduYwRhkXtsDx/exec",
-  PROSES:    "PASTE_URL_WEB_APP_PROSES_DI_SINI",
+  PROSES:    "https://script.google.com/macros/s/AKfycbxIsH5g7dSj8Pb4zMku9m3s0mvuMxzbrFsku6HhuC2JI7wIUC6dFaof70zQ16rqeyXS8A/exec",
   REKON:     "https://script.google.com/macros/s/AKfycbx3aWbv1usHAXgeHeD3gXIAvLIN4Ed0ivYF7t-pbHxpOCxZ2T3XCjIT9s3jVt8xixPfPQ/exec",
   DBP:       "https://script.google.com/macros/s/AKfycbypM2gY1HPmoPQ1NGb099M7eR0SqqDsKJHkbNXrfAtZWWnRt3SCDEpQdrbIQCzBOU1F/exec",
 
