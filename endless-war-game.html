@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Game Endless War — Diaz Hardika</title>
+<meta name="description" content="RPG turn-based di dunia Endless War. Pilih satu dari 36 ras, bangun kekuatannya, dan taklukkan dungeon.">
+<link rel="icon" href="logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0c14;--deep:#1c070d;--field:#451521;--line:#7a3040;--ink:#f7eadb;--dim:#dcb8ae;--ac:#46dcc4;--red:#ff6a4d;--gold:#f0cf8e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Alegreya Sans',Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Grenze Gotisch',Georgia,serif;line-height:1.05;margin:0;font-weight:800}
+h1{font-size:clamp(46px,9vw,84px)}h2{font-size:clamp(34px,5vw,46px)}h3{font-size:25px;font-weight:600}
+p{margin:.4em 0;max-width:66ch}small,.dim{color:var(--dim);font-size:15px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--field);padding:8px 14px}
+button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.42;cursor:default}
+.go{background:var(--ac);color:#08302b;border-color:var(--ac)}.on{background:var(--ink);color:#3a0f19;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:28px 16px 56px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:block;font-weight:700;margin:12px 0 4px}label+input,label+select,textarea{width:100%}
+svg{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{background:var(--deep);display:flex;gap:4px;overflow-x:auto;padding:8px 16px;align-items:center}
+nav b{flex:none;font:800 27px 'Grenze Gotisch',Georgia,serif;margin-right:12px;white-space:nowrap}
+nav button,nav a{flex:none;background:none;border-color:transparent;color:var(--ink);padding:8px 12px}nav a{font-weight:700;text-decoration:none;color:var(--dim)}
+nav button[aria-current=page]{background:var(--field);border-color:var(--line)}
+</style>
+<nav aria-label="Menu utama" id="nav"></nav>
+<div id="app"><main><h1>Endless War</h1><p>Menyiapkan medan perang…</p></main></div>
+<style>
+.hero{position:relative;overflow:hidden;background:#8d2530}.hero>svg{width:100%;height:min(74vh,620px);min-height:440px}
+.hero .t{position:absolute;inset:0;padding:clamp(20px,5vw,60px) max(5vw,16px)}.hero p{font-size:19px;max-width:34ch;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
+.two{display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:28px;align-items:start}
+.stage{background:linear-gradient(#a3323a,#e08a5b);border-radius:10px;overflow:hidden;position:sticky;top:12px}
+.stage svg{height:clamp(230px,42vh,360px);margin:auto}.stage div{background:var(--deep);padding:14px 16px}
+.stage .job{font:800 34px/1 'Grenze Gotisch',Georgia,serif;color:var(--ac)}
+.races{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+.races button{padding:4px 2px 6px;font-size:14px;line-height:1.15;font-weight:500}.races svg{height:66px;margin:auto}
+.st{display:grid;grid-template-columns:82px 1fr 76px auto;gap:10px;align-items:center;margin:8px 0}
+.bar{height:12px;background:var(--deep);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--ac));transition:width .3s}
+.STR{--c:#ff6a4d}.AGI{--c:#f0cf8e}.MANA{--c:#46dcc4}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--field);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}.card>button,.card>.row:last-child{margin-top:auto}
+.card .h{display:flex;gap:12px;align-items:center}.card .h svg{height:112px;width:94px;flex:none}
+.scene{position:relative;overflow:hidden;height:clamp(300px,48vh,440px);background:#8d2530}.scene>svg{width:100%;height:100%;position:absolute}
+.f{position:absolute;bottom:4%;width:min(38vw,270px)}.f.me{left:max(3vw,calc(50% - 480px))}.f.foe{right:max(3vw,calc(50% - 480px))}.f svg{width:100%;height:auto;overflow:visible}
+.f.lunge{animation:lu .35s}.f.foe.lunge{animation-name:lf}.f.hit{animation:hi .35s}.f.dead{opacity:.25;transform:translateY(20px) rotate(-8deg);transition:.4s}
+@keyframes lu{50%{transform:translateX(60px)}}@keyframes lf{50%{transform:translateX(-60px)}}@keyframes hi{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pop{position:absolute;top:0;left:50%;transform:translateX(-50%);font:800 40px 'Grenze Gotisch',Georgia,serif;color:#fff;-webkit-text-stroke:6px #3a0f19;paint-order:stroke fill;animation:po .9s forwards;white-space:nowrap;z-index:3}
+@keyframes po{to{top:-46px;opacity:0}}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:20px;background:var(--deep);padding:12px max(16px,calc(50% - 604px))}.hud .bar{margin:4px 0}.hud>div:last-child{text-align:right}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.acts button{text-align:left;line-height:1.2}.acts small{display:block;font-weight:500;color:inherit;opacity:.85}
+#log{background:var(--deep);border-radius:8px;padding:10px 14px;height:170px;overflow:auto;margin-top:16px}#log div{padding:2px 0}
+.scroll{overflow-x:auto;margin:18px 0}.mx{border-spacing:3px;min-width:860px;width:100%}.mx th{background:var(--gold);color:#3a0f19;border-radius:5px;padding:8px;text-align:left}.mx tbody th{position:sticky;left:0;z-index:1}.mx td{padding:0}.mx button{width:100%;padding:6px 8px;text-align:left;font-weight:500}.mx .Major{background:var(--gold);color:#3a0f19;font-weight:800}.mx .Primal{background:var(--ac);color:#08302b;font-weight:800;opacity:1}
+.fam{padding:20px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.two{grid-template-columns:1fr}.stage{position:static}.st{grid-template-columns:70px 1fr 66px}.st .row{grid-column:1/-1}.hero>svg{min-height:560px}}
+</style>
+<script id="eng">
+/* ================= DATA GAME: ubah di sini ================= */
+const ATUR={primalTerkunci:true,poinAwal:15,poinPerLevel:5,levelMaks:40};
+// ras: nama, golongan, leluhur, batas [STR,AGI,MANA], efek pasif, keterangan, rupa
+const RAS={};
+const R=(n,t,l,c,fx,ket,k,h,s,p)=>RAS[n]={n,t,l,c,fx,ket,k,h,s,p};
+R('Human','Major','',[80,80,80],{exp:.1},'EXP yang didapat +10%','#c08552','#5b3626',1,'');
+R('Giant','Major','',[130,40,70],{pres:.12},'Damage fisik yang diterima −12%','#a96f42','#7a4a2c',1.22,'bd');
+R('Wisp','Major','',[30,85,125],{eva:10},'Peluang menghindar +10%','#f4ece4','#46dcc4',.9,'gh fl');
+R('Elf','Major','',[55,110,75],{crit:8},'Peluang kritikal +8%','#b67a4a','#e9d27a',1,'ear lh');
+R('Merman','Major','',[75,70,95],{regen:.02},'Pulih 2% HP tiap giliran','#4fa9d6','#1f6f86',1,'fish fn');
+R('Orc','Major','',[120,75,45],{rage:.25},'Damage +25% saat HP di bawah 40%','#cb9360','#2f3b22',1.1,'tk');
+R('Angel','Major','',[65,70,105],{heal:.3},'Penyembuhan dan perisai +30%','#9c6238','#fff3cf',1,'fw hl lh');
+R('Demon','Major','',[100,65,75],{leech:.12},'Menyerap 12% damage menjadi HP','#c8372e','#2a0b10',1.05,'bw hn');
+R('Dwarf','Minor','Giant × Elf',[105,60,75],{pres:.07,mres:.07},'Semua damage yang diterima −7%','#b67a4a','#b5521f',.8,'bd');
+R('Gnome','Minor','Human × Elf',[55,95,90],{item:.5},'Efek ramuan +50%','#a96f42','#b8322f',.72,'ht bd');
+R('Revenant','Minor','Wisp × Orc',[90,70,80],{rev:.2},'Bangkit sekali dengan 20% HP','#5a5058','#23262c',1,'sk hd');
+R('Troll','Minor','Giant × Orc',[140,45,55],{regen:.04,weak:'api'},'Pulih 4% HP tiap giliran, lemah terhadap api','#6fa24a','#c1542f',1.15,'tk lh');
+R('Rephaim','Minor','Giant × Angel',[120,40,80],{imun:['pingsan'],pres:.08},'Kebal pingsan, damage fisik −8%','#9c6238','#4a3a31',1.2,'hd');
+R('Oni','Minor','Giant × Demon',[130,55,55],{cmul:.6},'Damage kritikal +60%','#b52c2c','#f1e3cf',1.1,'hn tk');
+R('Wraith','Minor','Wisp × Angel',[40,95,105],{pierce:.2},'Menembus 20% pertahanan','#f4ece4','#2a2c3c',1,'gh hd');
+R('Genie','Minor','Giant × Wisp',[60,65,115],{free:.2},'20% peluang skill tanpa biaya MP','#6cbfe2','#f0cf8e',1.05,'gh ear');
+R('Undine','Minor','Human × Merman',[60,75,105],{el:{air:.18}},'Skill air +18%','#3d93c4','#2d86b8',.95,'gh lh fn');
+R('Drow','Minor','Elf × Demon',[70,105,65],{kena:['racun',18]},'18% peluang meracuni musuh','#4b454f','#ece7f2',1,'ear lh');
+R('Dryad','Minor','Elf × Angel',[70,70,100],{duri:.15},'Memantulkan 15% damage','#c08552','#5f9a3f',1,'root lf lh');
+R('Nymph','Minor','Wisp × Merman',[40,90,110],{kena:['pesona',18]},'18% peluang memikat musuh','#ebe4df','#e07a8c',.92,'lf lh');
+R('Siren','Minor','Merman × Angel',[50,80,110],{kena:['tidur',13]},'13% peluang menidurkan musuh','#a96f42','#c8435a',.98,'fish lh');
+R('Naiad','Minor','Elf × Merman',[65,85,90],{bersih:.35},'35% peluang membersihkan efek buruk tiap giliran','#4fa9d6','#2f7f73',.95,'fn lh');
+R('Kraken','Minor','Giant × Merman',[120,40,80],{kena:['pingsan',11]},'11% peluang melilit musuh','#86b354','#2f6b34',1.15,'tn');
+R('Goblin','Minor','Human × Orc',[85,100,55],{gold:.4},'Emas yang didapat +40%','#5b9150','#54401f',.75,'ear');
+R('Kobold','Minor','Orc × Demon',[95,85,60],{tahan:.2},'Bertahan 20% lebih kuat','#b67a4a','#4d2616',.8,'sn tl');
+R('Ghoul','Minor','Wisp × Demon',[90,80,70],{makan:.25},'Pulih 25% HP setelah mengalahkan musuh','#fbf6f0','#4a4440',.98,'sk');
+R('Elysian','Minor','Human × Angel',[65,70,105],{imun:['bingung','pesona','tidur']},'Kebal bingung, pesona, dan tidur','#cb9360','#f0cf8e',1.02,'hl lh');
+R('Skuld','Minor','Elf × Orc',[65,95,80],{turn:.12},'12% peluang serangan tambahan','#86b354','#8a8fa8',1,'hd fw');
+R('Tengu','Minor','Orc × Angel',[80,100,60],{dulu:1},'Selalu bergerak lebih dulu di ronde pertama, kritikal +4%','#c8372e','#201a1d',.95,'cw bk');
+R('Imp','Minor','Human × Demon',[70,90,80],{kena:['bakar',16]},'16% peluang membakar musuh','#d9493a','#4a1512',.72,'bw hn');
+R('Yokai','Minor','Human × Wisp',[50,80,110],{kena:['bingung',16]},'16% peluang membuat musuh bingung','#6fa24a','#d2622a',.98,'fox tl');
+R('Naga','Minor','Merman × Demon',[100,65,75],{imun:['racun','pendarahan'],pres:.05},'Kebal racun dan pendarahan, damage fisik −5%','#6fa24a','#1f5a45',1.1,'snake fn');
+R('Nephilim','Primal','Human × Giant',[125,65,85],{boss:.25},'Damage terhadap bos +25%','#c08552','#d9d2c3',1.18,'fw');
+R('Nephalem','Primal','Angel × Demon',[100,70,105],{leech:.08,heal:.2},'Menyerap 8% damage, penyembuhan +20%','#d9493a','#7d1b2c',1.1,'fw1 hn hl');
+R('Fairy','Primal','Wisp × Elf',[40,115,120],{per:.14},'Memulai pertarungan dengan perisai 14% HP','#fbf6f0','#e889a4',.76,'iw ear lh');
+R('Lizardman','Primal','Merman × Orc',[115,90,70],{pres:.15},'Damage fisik yang diterima −15%','#5b9150','#2c5a2c',1.08,'sn tl');
+const SENJATA={
+ pedang:{n:'Pedang',s:.7,a:.3,job:['Blademaster','Duelist','Rune Knight','Swordsman'],sk:[['Tebasan Ganda',8,{m:.8,x:2}],['Pecah Pertahanan',14,{m:1.6,p:.5}],['Tebasan Akhir',24,{m:2.5,c:25}]]},
+ busur:{n:'Busur',s:.2,a:.8,job:['Siege Archer','Ranger','Arcane Archer','Bowman'],sk:[['Panah Beruntun',8,{m:.55,x:3}],['Bidikan Tepat',14,{m:1.6,c:30}],['Hujan Panah',24,{m:.54,x:5}]]},
+ tombak:{n:'Tombak',s:.55,a:.45,job:['Phalanx','Dragoon','Rune Lancer','Spearman'],sk:[['Tusukan Tembus',8,{m:1.4,p:.6}],['Sapuan',14,{m:1.6,f:['pingsan',18]}],['Lompatan Naga',24,{m:2.6,p:.2}]]},
+ kampak:{n:'Kampak',s:.95,a:.05,job:['Berserker','Reaver','Runecleaver','Axeman'],sk:[['Belahan Berat',8,{m:1.4,f:['pendarahan',60]}],['Amukan',14,{m:.62,x:3}],['Eksekusi',24,{m:2,ex:1}]]},
+ palu:{n:'Palu',s:1,a:0,job:['Juggernaut','Stormhammer','Templar','Hammerer'],sk:[['Hantaman',8,{m:1.3,f:['pingsan',28]}],['Benteng Baja',14,{sh:.25}],['Gempa Palu',24,{m:2.3,f:['pingsan',40]}]]},
+ pistol:{n:'Pistol',s:.1,a:.8,job:['Cannoneer','Gunslinger','Hexgunner','Gunman'],sk:[['Tembakan Cepat',8,{m:.76,x:2,c:15}],['Peluru Racun',14,{m:1.4,f:['racun',70]}],['Peluru Penghabisan',24,{m:2.4,c:20}]]}};
+const ELEMEN={
+ api:{n:'Api',menang:'angin',w:'#ff7a3d',job:['Battle Pyromancer','Flame Dancer','Pyromancer','Fire Adept'],sk:[['Bola Api',9,{m:1.4,f:['bakar',45]}],['Dinding Api',15,{m:1.1,sh:.14}],['Meteor',26,{m:2.4,f:['bakar',70]}]]},
+ air:{n:'Air',menang:'api',w:'#58b9f0',job:['Tidebreaker','Mist Walker','Hydromancer','Water Adept'],sk:[['Semburan Air',9,{m:1.45}],['Air Penyembuh',15,{h:.3}],['Tsunami',26,{m:2.4,f:['bingung',35]}]]},
+ angin:{n:'Angin',menang:'tanah',w:'#c9f0c4',job:['Storm Monk','Wind Dancer','Aeromancer','Wind Adept'],sk:[['Bilah Angin',9,{m:.86,x:2,c:8}],['Langkah Angin',15,{m:1.5,ev:1}],['Badai',26,{m:.72,x:4,c:8}]]},
+ tanah:{n:'Tanah',menang:'air',w:'#cf9a56',job:['Earth Warden','Sand Strider','Geomancer','Earth Adept'],sk:[['Lemparan Batu',9,{m:1.4,f:['pingsan',15]}],['Kulit Batu',15,{sh:.26}],['Gempa Bumi',26,{m:2.4,f:['pingsan',30]}]]}};
+const JOB2={pedang:['Flame Knight','Tide Knight','Wind Blade','Stone Knight'],busur:['Fire Archer','Rain Archer','Gale Archer','Thorn Archer'],tombak:['Ember Lancer','Tide Lancer','Storm Lancer','Terra Lancer'],kampak:['Inferno Reaver','Abyss Reaver','Cyclone Reaver','Quake Reaver'],palu:['Forge Breaker','Wave Crusher','Tempest Crusher','Earthshaker'],pistol:['Blaze Gunner','Torrent Gunner','Gale Gunner','Meteor Gunner']};
+const ROLE={weapon:'Weapon arts',magic:'Magic arts',seimbang:'Seimbang'};
+// lawan: id, nama, ras, level, role, senjata, elemen, bos
+const LAWAN=[
+ {id:'d1',name:'Pengintai Goblin',race:'Goblin',lvl:1,role:'weapon',w:'pistol'},
+ {id:'d2',name:'Penjaga Kobold',race:'Kobold',lvl:2,role:'weapon',w:'tombak'},
+ {id:'d3',name:'Ghoul Reruntuhan',race:'Ghoul',lvl:3,role:'weapon',w:'kampak'},
+ {id:'d4',name:'Imp Penyulut',race:'Imp',lvl:4,role:'magic',e:'api'},
+ {id:'d5',name:'Jenderal Oni',race:'Oni',lvl:5,role:'seimbang',w:'palu',e:'api',boss:true},
+ {id:'a1',name:'Prajurit Latih',race:'Human',lvl:2,role:'weapon',w:'pedang',arena:true},
+ {id:'a2',name:'Pemanah Hutan',race:'Elf',lvl:5,role:'seimbang',w:'busur',e:'angin',arena:true},
+ {id:'a3',name:'Penyanyi Karang',race:'Siren',lvl:8,role:'magic',e:'air',arena:true},
+ {id:'a4',name:'Bilah Kembar Langit',race:'Nephalem',lvl:14,role:'seimbang',w:'pedang',e:'api',boss:true,arena:true}];
+const DUNGEON=[{id:'g1',name:'Reruntuhan Garis Depan',story:'Benteng yang jatuh pada perang pertama. Kini dikuasai kawanan yang tunduk pada seorang jenderal Oni.',foes:['d1','d2','d3','d4','d5']}];
+/* ================= MESIN PERTARUNGAN ================= */
+const SN=['STR','AGI','MANA'],BURUK=['bakar','racun','pendarahan','pingsan','tidur','bingung','pesona'];
+const rnd=()=>Math.random(),hit=p=>rnd()*100<p;
+const awal=r=>RAS[r].c.map(c=>Math.round(c*.12));
+const dominan=st=>{const m=Math.max(...st),o=[...st].sort((a,b)=>b-a);return o[0]-o[1]<o[0]*.12?3:st.indexOf(m)};
+const job=c=>c.role=='weapon'?SENJATA[c.w].job[dominan(c.st)]:c.role=='magic'?ELEMEN[c.e].job[dominan(c.st)]:JOB2[c.w][Object.keys(ELEMEN).indexOf(c.e)];
+const need=l=>40+l*30;
+function skills(c){const S=(o,k,n)=>o.sk.slice(0,n).map((s,i)=>({n:s[0],mp:s[1],...s[2],kind:k,lv:[1,3,6][i]}));
+ return c.role=='weapon'?S(SENJATA[c.w],'w',3):c.role=='magic'?S(ELEMEN[c.e],'e',3):[...S(SENJATA[c.w],'w',2),...S(ELEMEN[c.e],'e',2)]}
+function autoSt(f){const st=awal(f.race),cap=RAS[f.race].c,W=f.w&&SENJATA[f.w];
+ const g=f.role=='weapon'?[.25+W.s*.65,.1+W.a*.65,0]:f.role=='magic'?[.2,.15,.65]:[.15+W.s*.4,.1+W.a*.4,.35];
+ let n=ATUR.poinAwal+(f.lvl-1)*ATUR.poinPerLevel;const add=[0,0,0];
+ while(n-->0){let b=-1,v=1e9;for(let i=0;i<3;i++)if(st[i]<cap[i]&&g[i]>0&&(add[i]+1)/g[i]<v){v=(add[i]+1)/g[i];b=i}if(b<0)break;st[b]++;add[b]++}return st}
+const maxHP=(st,l)=>Math.round(90+st[0]*3+(st[1]+st[2])*1.6+l*12),maxMP=st=>Math.round(30+st[2]);
+function fighter(c,foe){const st=c.st||autoSt(c),k=foe?(c.boss?.92:.55):1,max=Math.round(maxHP(st,c.lvl)*k),fx=RAS[c.race].fx;
+ return{name:c.name,race:c.race,role:c.role,w:c.w,e:c.e,lvl:c.lvl,st,boss:!!c.boss,k:foe?(c.boss?.74:.62):1,hp:max,max,mp:maxMP(st),mmax:maxMP(st),s:{},sh:fx.per?Math.round(max*fx.per):0,rev:!!fx.rev}}
+function round(B,action){const ev=[],me=B.me,foe=B.foe;
+ const say=(t,x={})=>ev.push({t,...x,me:[me.hp,me.mp,me.sh,{...me.s}],foe:[foe.hp,foe.mp,foe.sh,{...foe.s}]});
+ const who=a=>a===me?'me':'foe',fx=a=>RAS[a.race].fx;
+ const heal=(a,v)=>{v=Math.round(Math.min(v,a.max-a.hp));if(v>0)a.hp+=v;return v>0?v:0};
+ const hurt=(a,v)=>{if(a.sh>0){const s=Math.min(a.sh,v);a.sh-=s;v-=s}a.hp=Math.max(0,a.hp-v);if(a.hp<=0&&a.rev){a.rev=false;a.hp=Math.round(a.max*fx(a).rev);a.s={};say(`${a.name} bangkit kembali!`,{on:who(a),pop:'Bangkit'})}};
+ const status=(a,d,n)=>{if(d.hp<=0||fx(d).imun?.includes(n))return;if((n=='pingsan'||n=='tidur')&&(d.s.kebal||(d.boss&&rnd()<.5)))return;d.s[n]={t:n=='pingsan'?1:n=='tidur'?2:3,v:Math.round(4+a.lvl*1.1+Math.max(...a.st)*.07)};say(`${d.name} terkena ${n}.`,{on:who(d),pop:n})};
+ function strike(a,d,k){const W=a.w&&SENJATA[a.w],mag=k.kind=='e',el=mag?a.e:(a.role=='seimbang'?a.e:null),A=fx(a),D=fx(d);
+  let atk=10+(mag?a.st[2]:W.s*a.st[0]+W.a*a.st[1]);let tot=0;
+  atk*=a.role=='weapon'?.98:a.role=='magic'?1.06:1.26;
+  for(let i=0;i<(k.x||1)&&d.hp>0&&a.hp>0;i++){
+   const eva=Math.min(38,Math.max(2,3+(d.st[1]-a.st[1])*.2)+(D.eva||0)+(d.s.gesit?18:0));
+   if(!d.s.pingsan&&!d.s.tidur&&hit(eva)){say(`${d.name} menghindar.`,{on:who(d),pop:'Hindar'});continue}
+   const cr=hit(5+a.st[1]*.13+(k.c||0)+(A.crit||0)+(A.dulu?4:0));
+   const def=((mag?d.st[2]:d.st[0])*.55+d.lvl*2)*(1-Math.min(.85,(k.p||0)+(A.pierce||0)));
+   let v=atk*k.m*a.k*100/(100+def)*(.9+rnd()*.2);
+   if(cr)v*=1.6+(A.cmul||0);
+   if(el){if(d.e&&ELEMEN[el].menang==d.e)v*=1.25;if(d.e&&ELEMEN[d.e].menang==el)v*=.85;if(D.weak==el)v*=1.25;if(mag&&A.el?.[el])v*=1+A.el[el]}
+   if(A.rage&&a.hp<a.max*.4)v*=1+A.rage;if(A.boss&&d.boss)v*=1+A.boss;if(a.s.pesona)v*=.72;
+   if(k.ex&&d.hp<d.max*.35)v*=1.8;
+   v*=1-(mag?D.mres||0:D.pres||0);if(d.guard)v*=.45-(D.tahan||0);
+   v=Math.max(1,Math.round(v));delete d.s.tidur;hurt(d,v);tot+=v;
+   say(`${a.name}: ${k.n} — ${v} damage${cr?' kritikal':''}.`,{by:who(a),on:who(d),pop:(cr?'✦ ':'')+v});
+   if(D.duri&&a.hp>0){hurt(a,Math.max(1,Math.round(v*D.duri)));say(`Duri ${d.name} melukai ${a.name}.`,{on:who(a)})}}
+  if(tot&&a.hp>0){if(A.leech){const h=heal(a,tot*A.leech);h&&say(`${a.name} menyerap ${h} HP.`,{})}
+   if(k.f&&hit(k.f[1]))status(a,d,k.f[0]);if(A.kena&&hit(A.kena[1]))status(a,d,A.kena[0])}}
+ const basic=a=>({n:a.role=='magic'?'Serangan sihir':'Serangan',m:a.role=='magic'?.95:1,kind:a.role=='magic'?'e':'w'});
+ function act(a,d,x){const A=fx(a);
+  if(x.k=='attack'){a.mp=Math.min(a.mmax,a.mp+7);strike(a,d,basic(a))}
+  else if(x.k=='guard'){a.mp=Math.min(a.mmax,a.mp+12);say(`${a.name} bertahan dan memulihkan 12 MP.`,{on:who(a),pop:'Bertahan'})}
+  else if(x.k=='item'){const m=1+(A.item||0);if(x.i=='hp'){const h=heal(a,a.max*.4*m);say(`${a.name} meminum ramuan HP: +${h}.`,{on:who(a),pop:'+'+h})}else{const o=a.mp;a.mp=Math.min(a.mmax,Math.round(a.mp+a.mmax*.6*m));say(`${a.name} meminum ramuan MP: +${a.mp-o}.`,{on:who(a),pop:'+'+(a.mp-o)+' MP'})}}
+  else{const k=skills(a)[x.i];if(A.free&&rnd()<A.free)say(`${a.name} memakai skill tanpa biaya MP.`);else a.mp-=k.mp;
+   const b=1+(A.heal||0);
+   if(k.h){const h=heal(a,(a.max*k.h*.6+a.st[2]*1.1)*b);say(`${a.name}: ${k.n}, pulih ${h} HP.`,{on:who(a),pop:'+'+h});for(const s of BURUK)delete a.s[s]}
+   if(k.sh){a.sh=Math.max(a.sh,Math.round(a.max*k.sh*b));say(`${a.name}: ${k.n}, perisai ${a.sh}.`,{on:who(a),pop:'Perisai'})}
+   if(k.ev){a.s.gesit={t:3};say(`${a.name} menjadi gesit.`,{on:who(a),pop:'Gesit'})}
+   if(k.m)strike(a,d,k)}}
+ function ai(){const o=skills(foe).map((k,i)=>({k:'skill',i,s:k})).filter(o=>o.s.lv<=foe.lvl&&o.s.mp<=foe.mp&&!(o.s.h&&foe.hp>foe.max*.55)&&!(o.s.sh&&!o.s.m&&foe.sh>0));
+  return o.length&&rnd()<(foe.boss?.7:.5)?o[Math.floor(rnd()*o.length)]:{k:rnd()<.08?'guard':'attack'}}
+ const fa=ai();me.guard=action.k=='guard';foe.guard=fa.k=='guard';B.n=(B.n||0)+1;
+ const sp=a=>a.st[1]*(.85+rnd()*.3)+(B.n==1&&fx(a).dulu?1e4:0);
+ const ord=sp(me)>=sp(foe)?[me,foe]:[foe,me];
+ for(const a of ord){const d=a===me?foe:me;if(a.hp<=0||d.hp<=0)continue;const A=fx(a);
+  if(A.bersih&&rnd()<A.bersih&&BURUK.some(s=>a.s[s])){for(const s of BURUK)delete a.s[s];say(`${a.name} membersihkan efek buruk.`)}
+  for(const s of['bakar','racun','pendarahan'])if(a.s[s]&&a.hp>0){hurt(a,a.s[s]?.v||0);say(`${a.name} terluka oleh ${s}.`,{on:who(a),pop:s})}
+  if(a.hp<=0)continue;if(A.regen){const h=heal(a,a.max*A.regen);h&&say(`${a.name} pulih ${h} HP.`)}
+  delete a.s.kebal;
+  if(a.s.pingsan||a.s.tidur){say(`${a.name} tidak bisa bergerak (${a.s.pingsan?'pingsan':'tidur'}).`,{on:who(a)});a.s.kebal={t:2}}
+  else if(a.s.bingung&&rnd()<.35)say(`${a.name} bingung dan gagal bertindak.`,{on:who(a),pop:'?'});
+  else{act(a,d,a===me?action:fa);
+   const ex=Math.min(.3,Math.max(0,a.st[1]/Math.max(1,d.st[1])-1)*.22)+(A.turn||0);
+   if(a.hp>0&&d.hp>0&&(a===me?action:fa).k!='guard'&&rnd()<ex){say(`${a.name} mendapat serangan tambahan!`);strike(a,d,basic(a))}}
+  for(const s in a.s)if(--a.s[s].t<=0)delete a.s[s]}
+ if(foe.hp<=0||me.hp<=0)B.over=me.hp>0?'menang':'kalah';
+ return ev}
+</script>
+<script>
+{
+/* ================= GAMBAR ================= */
+let gid=0;
+function weapon(w){const m='#dfe3e6',d='#8d979e',b='#6b3d22';return{
+ pedang:`<path d="M-5 0V-88L0-102 5-88V0z" fill="${m}"/><path d="M0-102 5-88V0H0z" fill="${d}"/><path d="M-17-4H17V4H-17z" fill="#f0cf8e"/><path d="M-4 4H4V26H-4z" fill="${b}"/>`,
+ busur:`<path d="M-6-66Q40 0-6 66" fill="none" stroke="${b}" stroke-width="8" stroke-linecap="round"/><path d="M-6-66V66" stroke="${m}" stroke-width="1.5"/><path d="M-26 0H40" stroke="#f0cf8e" stroke-width="3"/><path d="M52 0 36-7V7z" fill="${m}"/>`,
+ tombak:`<path d="M-3-84H3V76H-3z" fill="${b}"/><path d="M0-122 12-92 0-78-12-92z" fill="${m}"/><path d="M0-122 12-92 0-78z" fill="${d}"/><path d="M-3-78H3L12-58H-9z" fill="#c1323a"/>`,
+ kampak:`<path d="M-4-84H4V44H-4z" fill="${b}"/><path d="M4-82Q46-92 44-50 40-26 4-40z" fill="${m}"/><path d="M44-50Q40-26 4-40V-52z" fill="${d}"/><path d="M-4-76-22-64-4-50z" fill="${d}"/>`,
+ palu:`<path d="M-4-70H4V44H-4z" fill="${b}"/><path d="M-28-98H32V-60H-28z" fill="${m}"/><path d="M-28-76H32V-60H-28z" fill="${d}"/><path d="M-10-98H-2V-60H-10zM8-98H16V-60H8z" fill="#f0cf8e"/>`,
+ pistol:`<path d="M-6-14H52V0H-6z" fill="${m}"/><path d="M-6-4H52V0H-6z" fill="${d}"/><path d="M-10-12H8L2 24H-14z" fill="${b}"/><path d="M46-18H52V4H46z" fill="#f0cf8e"/>`,
+ tongkat:`<path d="M-3-70H3V70H-3z" fill="${b}"/><path d="M-13-70Q-22-98 0-104 22-98 13-70L6-74Q12-90 0-94-12-90-6-74z" fill="#f0cf8e"/>`}[w]||''}
+function orb(e){const c=ELEMEN[e].w;return`<circle r="25" fill="${c}" opacity=".28"/>`+{
+ api:`<path d="M0-24Q18-4 12 10 6 20 0 20-14 18-13 4-12-4-5-9-4-2 0-3 4-12 0-24z" fill="${c}"/><path d="M0 18Q-9 14-5 4 0 6 1-2 10 10 0 18z" fill="#ffe3a0"/>`,
+ air:`<path d="M0-22Q20 4 12 14 0 24-12 14-20 4 0-22z" fill="${c}"/><path d="M-7 4Q-8 12 0 14" fill="none" stroke="#fff" stroke-width="3"/>`,
+ angin:`<path d="M-20-6H6Q16-8 12-16 6-22 0-15M-22 4H14Q24 6 18 14 12 18 8 12M-14 13H-2" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+ tanah:`<path d="M-16 8-10-12 6-18 18-4 12 14-6 18z" fill="${c}"/><path d="M6-18 18-4 12 14 2 0z" fill="#8d6232"/>`}[e]}
+function body(c){const r=RAS[c.race],k=r.k,h=r.h,has=x=>(' '+r.p+' ').includes(' '+x+' '),id='c'+(++gid);
+ const cloth=c.foe?'#5a1a26':'#2f5561',trim=c.foe?'#e0644a':'#f0cf8e';let b='',f='',legs,s='';
+ const wing=(col,flip,bat)=>`<g transform="${flip?'translate(200) scale(-1 1)':''}">`+(bat?`<path d="M88 108Q50 40 6 44 20 70 10 100 30 92 36 118 54 104 62 130 78 118 90 130z" fill="${col}"/><path d="M88 110 6 44M88 114 10 100M88 118 36 118" stroke="#0003" stroke-width="3"/>`:`<path d="M90 106Q58 40 10 36 2 66 18 90 12 96 28 112 26 122 44 130 70 140 90 128z" fill="${col}"/><path d="M18 62Q46 74 88 112M20 90Q48 94 86 118M32 113Q54 112 84 122" stroke="#0002" stroke-width="4" fill="none"/>`)+'</g>';
+ if(has('fw'))b+=wing('#fbf3e4')+wing('#e8d8c4',1);if(has('cw'))b+=wing('#2c2327')+wing('#1c1619',1);if(has('fw1'))b+=wing('#fbf3e4')+wing('#4a1019',1,1);if(has('bw'))b+=wing('#6e1a20',0,1)+wing('#4f1017',1,1);
+ if(has('iw'))b+='<g fill="#bdf5ea" opacity=".75"><path d="M94 116Q30 20 14 60 14 100 94 122zM94 124Q30 130 34 164 60 176 96 134z"/><path d="M106 116Q170 20 186 60 186 100 106 122zM106 124Q170 130 166 164 140 176 104 134z"/></g>';
+ if(has('tl')||has('fox'))b+=has('fox')?`<path d="M84 176Q20 190 22 130 28 96 44 92 40 140 92 158z" fill="${h}"/><path d="M22 130Q28 96 44 92 40 112 44 126z" fill="#fff4e6"/>`:`<path d="M92 160Q60 214 12 206 46 196 78 150z" fill="${k}"/>`;
+ if(has('tn'))b+=`<g fill="none" stroke="${h}" stroke-width="13" stroke-linecap="round"><path d="M78 150Q20 160 26 100M122 150Q184 170 182 112"/></g>`;
+ if(has('gh'))legs=`<path d="M72 140H128Q134 190 104 224 112 200 92 214 100 194 78 196z" fill="${h}" opacity=".85"/>`;
+ else if(has('fish'))legs=`<path d="M74 142H126Q132 178 112 200L136 222Q108 224 102 212 92 226 66 222L90 200Q68 178 74 142z" fill="${h}"/><path d="M80 158Q100 168 122 158M84 176Q100 184 116 176" stroke="#fff5" stroke-width="3" fill="none"/>`;
+ else if(has('snake'))legs=`<path d="M76 142H124Q130 176 152 184 176 200 152 220H56Q30 214 40 194 60 184 74 196 66 170 76 142z" fill="${k}"/><path d="M86 150H112Q114 184 134 200 100 206 86 150z" fill="#e9dca6"/>`;
+ else if(has('tn'))legs=`<path d="M74 142H126L150 222Q132 222 122 190 118 224 100 224 82 224 80 190 70 222 48 222z" fill="${k}"/>`;
+ else if(has('root'))legs=`<path d="M78 142H122L128 196 146 224H112L102 196 92 224H56L74 196z" fill="#7d5532"/>`;
+ else legs=`<path d="M76 142H124L128 212H105L100 164 95 212H72z" fill="#33222a"/><path d="M68 206H97V224H60Q60 210 68 206zM103 206H132Q140 210 140 224H103z" fill="#1d1216"/>`;
+ // badan
+ s=`<path d="M70 98Q100 84 130 98L126 152H74z" fill="${cloth}"/><path d="M108 90Q122 92 130 98L126 152H104z" fill="#0003"/><path d="M74 138H126V148H74z" fill="${trim}"/><circle cx="100" cy="143" r="7" fill="#fff3d0"/><path d="M62 100Q66 84 86 92L82 112Q68 116 62 100zM138 100Q134 84 114 92L118 112Q132 116 138 100z" fill="${trim}"/>`;
+ const arm=`<path d="M66 106Q50 122 48 142" stroke="${k}" stroke-width="15" stroke-linecap="round" fill="none"/>`,arm2=`<path d="M134 106Q152 120 156 138" stroke="${k}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
+ // kepala
+ if(has('lh'))b+=`<path d="M70 58Q68 22 100 22 132 22 130 58L138 116Q120 124 112 100H88Q80 124 62 116z" fill="${h}"/>`;
+ let hd='';if(has('ear'))hd+=`<path d="M76 54 46 40 74 72zM124 54 154 40 126 72z" fill="${k}"/>`;if(has('fn'))hd+=`<path d="M76 48 52 38 58 56 48 64 76 72zM124 48 148 38 142 56 152 64 124 72z" fill="${h}"/>`;if(has('fox'))hd+=`<path d="M74 46 70 8 98 32zM126 46 130 8 102 32z" fill="${h}"/>`;
+ hd+=`<path d="M74 56Q74 28 100 28 126 28 126 56 126 82 100 90 74 82 74 56z" fill="${k}"/><path d="M110 30Q126 36 126 56 126 82 100 90 118 70 110 30z" fill="#0002"/>`;
+ if(has('sn'))hd+=`<path d="M92 58H134Q150 62 146 74 130 84 98 82z" fill="${k}"/><path d="M104 76 146 73" stroke="#0006" stroke-width="2.5"/><circle cx="138" cy="65" r="2.5" fill="#1c070d"/><path d="M84 30 78 10 94 24 98 6 106 26 118 14 116 34z" fill="${h}"/>`;
+ if(has('fl'))hd+=`<path d="M72 60Q62 20 92 26 88 6 104-6 104 14 118 18 134 32 128 60 116 36 100 38 84 36 72 60z" fill="${h}"/>`;
+ else if(has('ht'))hd+=`<path d="M66 44Q84 24 92-16 118 10 134 44 100 34 66 44z" fill="${h}"/>`;
+ else if(has('hd'))hd+=`<path d="M64 92Q60 18 100 14 140 18 136 92L124 84Q128 40 100 38 72 40 76 84z" fill="${h}"/>`;
+ else if(!has('sn')&&!has('tn'))hd+=`<path d="M72 58Q68 20 102 20 132 22 128 58 120 40 108 40 88 44 72 58z" fill="${h}"/>`;
+ if(has('tn'))hd+=`<path d="M74 50Q66 4 100 2 134 4 126 50z" fill="${k}"/><circle cx="88" cy="22" r="5" fill="#fff4"/><circle cx="110" cy="16" r="4" fill="#fff4"/>`;
+ if(has('hn'))hd+='<path d="M80 34Q58 24 62-2 74 16 92 26zM120 34Q142 24 138-2 126 16 108 26z" fill="#f3e2c4"/>';if(has('lf'))hd+='<path d="M72 40Q60 24 72 16 84 22 82 34 88 10 102 10 110 22 104 32 118 14 130 22 130 38 116 40z" fill="#79b04a"/><circle cx="90" cy="26" r="5" fill="#f5a0b0"/>';
+ if(has('hl'))b+='<ellipse cx="100" cy="6" rx="27" ry="8" fill="none" stroke="#ffe9a3" stroke-width="5"/>';
+ if(!has('sn'))hd+=has('sk')?'<circle cx="89" cy="60" r="7" fill="#1c070d"/><circle cx="112" cy="60" r="7" fill="#1c070d"/><circle cx="90" cy="60" r="2.8" fill="#ff6a4d"/><circle cx="113" cy="60" r="2.8" fill="#ff6a4d"/><path d="M90 77H112M96 74V81M102 74V81M107 74V81" stroke="#1c070d" stroke-width="2"/>':`<ellipse cx="90" cy="60" rx="4" ry="5" fill="#1c070d"/><ellipse cx="113" cy="60" rx="4" ry="5" fill="#1c070d"/><circle cx="91.500" cy="58" r="1.500" fill="#fff"/><circle cx="114.500" cy="58" r="1.500" fill="#fff"/><path d="M83 51 95 53M108 53 120 50" stroke="#1c070d" stroke-width="3" stroke-linecap="round"/><path d="M96 76Q102 79 109 75" stroke="#1c070d" stroke-width="2.5" fill="none"/>`;
+ else hd+='<ellipse cx="104" cy="52" rx="5" ry="6" fill="#ffe08a"/><path d="M105 46V58" stroke="#1c070d" stroke-width="3"/>';
+ if(has('tk'))hd+='<path d="M88 78 86 64 95 77zM116 78 119 64 110 77z" fill="#fff6e2"/>';if(has('bk'))hd+='<path d="M96 62 140 72 98 80z" fill="#e8b04a"/>';if(has('bd'))hd+=`<path d="M76 66Q88 74 101 72 114 74 125 66 126 96 101 118 76 98 76 66z" fill="${h}"/>`;
+ if(c.role=='weapon'||c.role=='seimbang')f+=`<g transform="translate(157 142) rotate(${c.w=='pistol'||c.w=='busur'?0:14})">${weapon(c.w)}</g>`;else if(c.role=='magic')f+=`<g transform="translate(157 142) rotate(6)">${weapon('tongkat')}</g>`;
+ f+=`<circle cx="157" cy="141" r="9" fill="${k}"/><circle cx="48" cy="143" r="9" fill="${k}"/>`;
+ if(c.e&&c.role!='weapon')f+=`<g transform="translate(42 116)">${orb(c.e)}</g>`;
+ const z=r.s*.86;return`<ellipse cx="100" cy="226" rx="${58*z}" ry="9" fill="#0005"/><g transform="translate(${100-100*z} ${226-226*z}) scale(${z})">${b}${legs}${arm}${s}${hd}${arm2}${f}</g>`}
+const sprite=(c,flip)=>`<svg viewBox="0 -18 200 256" role="img" aria-label="${c.race}">${flip?`<g transform="translate(200) scale(-1 1)">${body(c)}</g>`:body(c)}</svg>`;
+function land(kind){const cave=kind=='dungeon',i='g'+(++gid);
+ return`<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${i}" x2="0" y2="1"><stop stop-color="${cave?'#3b0f1c':'#8a1f30'}"/><stop offset="1" stop-color="${cave?'#a03c37':'#f2a064'}"/></linearGradient></defs><path fill="url(#${i})" d="M0 0H1200V600H0z"/>
+ ${cave?'<path d="M0 0H1200V120Q1100 60 1040 190 1000 70 880 110 840 60 780 180 700 40 560 90 480 50 430 170 360 50 240 120 200 60 150 210 90 80 0 150z" fill="#2a0913"/><g fill="#6e2230"><path d="M180 200H250V600H180zM170 190H260V215H170zM920 160H1000V600H920zM908 150H1012V178H908z"/><path d="M560 300H620V600H560zM550 290 632 276V304H550z"/></g><g fill="#ffb45e"><path d="M215 262Q240 300 215 322 190 300 215 262zM960 232Q986 272 960 294 934 272 960 232z"/></g>'
+ :'<circle cx="780" cy="300" r="120" fill="#ffd9a0"/><path d="M0 400 130 270 240 360 390 220 540 390 680 290 830 400 980 240 1200 390V600H0z" fill="#c9553f"/><path d="M0 460 180 370 330 450 520 380 700 460 900 370 1060 440 1200 400V600H0z" fill="#93303a"/><g fill="#6b1d2c"><path d="M880 420V300H900V280H920V300H940V280H960V300H980V420zM980 420V340H1090V320H1110V340H1130V430z"/></g>'}
+ <path d="M0 500Q300 455 620 492T1200 480V600H0z" fill="${cave?'#3f111c':'#5a1826'}"/><path d="M0 548Q400 520 800 552T1200 540V600H0z" fill="#2b0c14"/>
+ ${cave?'':'<g stroke="#2b0c14" stroke-width="7"><path d="M90 540V380M300 520V420M1080 530V390M700 520V440"/></g><path d="M93 382Q130 372 160 392 140 404 158 424 124 414 93 430zM1077 392Q1040 382 1010 402 1030 414 1012 434 1046 424 1077 440z" fill="#c1323a"/><path d="M303 422 350 434 303 452z" fill="#46dcc4"/>'}</svg>`}
+/* ================= STATE ================= */
+const $=q=>document.querySelector(q),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),app=$('#app');
+const KEY='endlesswar1',clone=o=>JSON.parse(JSON.stringify(o));
+const S={v:'home',ch:[],a:0,primal:false,run:null};let W={foes:[],dungs:[],off:[]};
+const C0=()=>({name:'',race:'Human',role:'seimbang',w:'pedang',e:'api',st:awal('Human'),pts:ATUR.poinAwal});
+let C=C0(),F0=()=>({name:'',race:'Orc',lvl:3,role:'weapon',w:'kampak',e:'api',boss:false,arena:true}),F=F0(),G={name:'',story:'',foes:[]},B=null,busy=false,ask='',msg='';
+/* ---------- penyimpanan: tamu di browser, akun terverifikasi di browser + Firestore ---------- */
+let uid='',T=0,rekam='',user=null,admin=false,cloud='mati',sent='',timer=0,fb=null,seen=0;
+const isi=()=>JSON.stringify({ch:S.ch,a:S.a,primal:S.primal,run:S.run}),kunci=u=>KEY+(u?':'+u:'');
+const bersih=d=>{d=d&&typeof d=='object'?d:{};const num=(v,lo,hi,z)=>Number.isFinite(+v)?Math.min(hi,Math.max(lo,Math.round(+v))):z;
+ const ch=(Array.isArray(d.ch)?d.ch:[]).map(c=>c&&({...c,race:{Kotengu:'Tengu',Lizardmen:'Lizardman'}[c.race]||c.race})).filter(c=>c&&RAS[c.race]&&ROLE[c.role]&&Array.isArray(c.st)).slice(0,6).map(c=>{
+  const lvl=num(c.lvl,1,ATUR.levelMaks,1),lo=awal(c.race),tot=ATUR.poinAwal+(lvl-1)*ATUR.poinPerLevel;let st=[0,1,2].map(i=>num(c.st[i],lo[i],RAS[c.race].c[i],lo[i])),n=tot-st.reduce((t,v,i)=>t+v-lo[i],0);if(n<0){st=lo;n=tot}
+  return{name:String(c.name||'Tanpa nama').slice(0,20),race:c.race,role:c.role,w:SENJATA[c.w]?c.w:'pedang',e:ELEMEN[c.e]?c.e:'api',st,pts:n,lvl,xp:num(c.xp,0,1e6,0),gold:num(c.gold,0,1e9,0),it:{hp:num(c.it?.hp,0,9999,0),mp:num(c.it?.mp,0,9999,0)}}});
+ return{ch,a:num(d.a,0,Math.max(0,ch.length-1),0),primal:d.primal===true,run:d.run&&typeof d.run.id=='string'&&ch.length?{id:d.run.id,fl:num(d.run.fl,0,999,0),...(d.run.hp?{hp:num(d.run.hp,1,1e6,1),mp:num(d.run.mp,0,1e6,0)}:{})}:null}};
+const baca=u=>{try{const d=JSON.parse(localStorage.getItem(kunci(u))||'{}');return{...bersih(d),t:+d.t||0}}catch{return{...bersih({}),t:0}}};
+const pakai=d=>{const{t,...x}=d;Object.assign(S,x);T=t;rekam=isi()};
+const save=()=>{const b=isi();if(b!=rekam){rekam=b;T=Date.now()}try{localStorage.setItem(kunci(uid),JSON.stringify({...JSON.parse(b),t:T}))}catch{}if(cloud=='aktif'&&b!=sent&&!timer)timer=setTimeout(kirim,4000)};
+async function kirim(){clearTimeout(timer);timer=0;if(cloud!='aktif'||!uid||rekam==sent)return;const b=rekam,u=uid;try{await fb.fs.setDoc(fb.fs.doc(fb.db,'gameSaves',u),{data:JSON.stringify({...JSON.parse(b),t:T}),updatedAt:fb.fs.serverTimestamp()});if(u==uid)sent=b}catch(x){if(u==uid){cloud='gagal';status()}}}
+const gabung=(d,k)=>[...d.filter(x=>!W.off.includes(x.id)&&!W[k].some(y=>y.id==x.id)),...W[k]],foes=()=>gabung(LAWAN,'foes'),dungs=()=>gabung(DUNGEON,'dungs'),dung=id=>dungs().find(d=>d.id==id);
+const me=()=>S.ch[S.a],foe=id=>foes().find(f=>f.id==id);
+const clean=c=>({...c,w:c.role=='magic'?null:c.w,e:c.role=='weapon'?null:c.e});
+const btn=(a,v,t,cls='',dis)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" class="${cls}"${dis?' disabled':''}>${t}</button>`;
+const opt=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k==v?' selected':''}>${n}</option>`).join('');
+const nm=o=>Object.fromEntries(Object.entries(o).map(([k,x])=>[k,x.n]));
+const MENU=[['home','Beranda'],['char','Karakter'],['dungeon','Dungeon'],['arena','Exhibition'],['ras','Buku ras'],['buat','Mode penulis'],['akun','Akun']];
+const locked=r=>RAS[r].t=='Primal'&&ATUR.primalTerkunci&&!S.primal;
+const statRow=(c,i,ctl)=>{const cap=RAS[c.race].c[i];return`<div class="st ${SN[i]}"><b>${['Strength','Agility','Mana'][i]}</b><div class="bar"><i style="width:${c.st[i]/cap*100}%"></i></div><span>${c.st[i]} / ${cap}</span>${ctl?`<span class="row">${ctl=='new'?btn('sub',i,'−','',c.st[i]<=awal(c.race)[i]):''}${btn(ctl+'1',i,'+1','',!c.pts||c.st[i]>=cap)}${btn(ctl+'5',i,'+5','',!c.pts||c.st[i]>=cap)}</span>`:''}</div>`};
+const skTxt=k=>[k.m?`${Math.round(k.m*100)}%${k.x?' × '+k.x:''} damage`:'',k.p?'menembus pertahanan':'',k.c?`kritikal +${k.c}%`:'',k.f?`${k.f[1]}% ${k.f[0]}`:'',k.sh?`perisai ${Math.round(k.sh*100)}% HP`:'',k.h?'pulihkan HP, hapus efek buruk':'',k.ev?'gesit 3 giliran':'',k.ex?'lebih sakit saat HP musuh rendah':''].filter(Boolean).join(', ');
+const skList=c=>`<ul>${skills(clean(c)).map(k=>`<li><b>${k.n}</b> (${k.mp} MP${k.lv>1?`, level ${k.lv}`:''}): ${skTxt(k)}</li>`).join('')}</ul>`;
+const pick=(c,a)=>`<div class="row">${Object.entries(ROLE).map(([k,n])=>btn(a+'role',k,n,c.role==k?'on':'')).join('')}</div>${c.role!='magic'?`<label>Senjata</label><div class="row">${Object.entries(SENJATA).map(([k,o])=>btn(a+'w',k,o.n,c.w==k?'on':'')).join('')}</div>`:''}${c.role!='weapon'?`<label>Elemen</label><div class="row">${Object.entries(ELEMEN).map(([k,o])=>btn(a+'e',k,o.n,c.e==k?'on':'')).join('')}</div>`:''}`;
+/* ================= HALAMAN ================= */
+const V={
+home:()=>`<section class="hero">${land('arena').replace('</svg>',`<g transform="translate(560 215) scale(1.35)">${body({race:'Angel',role:'seimbang',w:'tombak',e:'angin'})}</g><g transform="translate(1130 262) scale(-1.2 1.2)">${body({race:'Demon',role:'weapon',w:'kampak',foe:1})}</g></svg>`)}<div class="t"><h1>Endless War</h1><p>Pilih satu dari 36 ras, bangun kekuatannya, dan raih title job Anda sendiri.</p><div class="row">${me()?btn('go','dungeon','Lanjut bertarung','go')+btn('go','char','Lihat karakter'):btn('go','new','Buat karakter','go')+btn('go','ras','Lihat 36 ras')}</div></div></section>
+<main class="steps"><div><h3>Bangun karakter</h3><p>Bagikan poin ke strength, agility, dan mana. Setiap ras punya batas maksimal sendiri.</p></div><div><h3>Temukan title job</h3><p>Weapon arts, magic arts, atau seimbang. Title job muncul dari senjata, elemen, dan status terkuat.</p></div><div><h3>Kuasai elemen</h3><p>Api mengalahkan angin, angin mengalahkan tanah, tanah mengalahkan air, air mengalahkan api.</p></div></main>`,
+new:()=>{const c=clean(C);return`<main><h2>Buat karakter</h2><div class="two" style="margin-top:18px"><div class="stage">${sprite(c)}<div><span class="job">${job(c)}</span><p><b>${c.race}</b>, ${RAS[c.race].t}${RAS[c.race].l?`, turunan ${RAS[c.race].l}`:''}<br>${RAS[c.race].ket}</p><span class="dim">HP ${maxHP(C.st,1)}, MP ${maxMP(C.st)}</span></div></div><div>
+<label for="cname">Nama karakter</label><input id="cname" maxlength="20" value="${esc(C.name)}" autocomplete="off">
+${['Major','Minor','Primal'].map(t=>`<label>${t}${t=='Primal'&&locked('Fairy')?' <small>(terbuka setelah menamatkan satu dungeon)</small>':''}</label><div class="races">${Object.values(RAS).filter(r=>r.t==t).map(r=>btn('race',r.n,sprite({race:r.n})+r.n,C.race==r.n?'on':'',locked(r.n))).join('')}</div>`).join('')}
+<label>Aliran bertarung</label>${pick(C,'c')}
+<label>Status, sisa ${C.pts} poin</label>${[0,1,2].map(i=>statRow(C,i,'new')).join('')}
+<label>Skill</label>${skList(C)}
+<div class="row">${btn('create','','Masuk ke medan perang','go')}${btn('acak','','Acak')}</div><p role="status">${esc(msg)}</p></div></div></main>`},
+char:()=>{const c=me();if(!c)return V.new();return`<main><div class="row" style="margin-bottom:18px">${S.ch.map((x,i)=>btn('sel',i,esc(x.name),i==S.a?'on':'')).join('')}${S.ch.length<6?btn('go','new','Karakter baru'):''}</div><div class="two"><div class="stage">${sprite(c)}<div><span class="job">${job(c)}</span><p><b>${esc(c.name)}</b>, ${c.race} level ${c.lvl}<br>${RAS[c.race].ket}</p></div></div><div><h2>${esc(c.name)}</h2><p>HP ${maxHP(c.st,c.lvl)}, MP ${maxMP(c.st)}, ${c.gold} emas</p>
+<label>EXP ${c.lvl>=ATUR.levelMaks?'maksimal':c.xp+' / '+need(c.lvl)}</label><div class="bar"><i style="width:${c.lvl>=ATUR.levelMaks?100:c.xp/need(c.lvl)*100}%"></i></div>
+<label>Status, sisa ${c.pts} poin</label>${[0,1,2].map(i=>statRow(c,i,'up')).join('')}<div class="row">${btn('reset','','Atur ulang poin','',!!S.run)}</div>
+<label>Skill</label>${skList(c)}
+<label>Toko ramuan</label><div class="row">${btn('buy','hp',`Ramuan HP (punya ${c.it.hp}), 25 emas`,'',c.gold<25)}${btn('buy','mp',`Ramuan MP (punya ${c.it.mp}), 20 emas`,'',c.gold<20)}</div>
+<label>Ganti aliran</label>${S.run?'<p class="dim">Selesaikan atau tinggalkan dungeon dulu untuk mengganti aliran.</p>':pick(c,'u')}
+<p style="margin-top:24px">${btn('del','',ask=='del'?'Yakin hapus karakter ini?':'Hapus karakter')}</p></div></div></main>`},
+dungeon:()=>{if(S.run&&!dung(S.run.id))S.run=null;return needMe()||`<main><h2>Dungeon</h2><p>HP dan MP terbawa antarlantai. Setiap kemenangan memulihkan sedikit tenaga.</p><div class="list">${dungs().map(d=>{const L=d.foes.map(foe).filter(Boolean),b=L.at(-1),r=S.run?.id==d.id;return b?`<div class="card"><div class="h">${sprite({...b,foe:1},1)}<div><h3>${esc(d.name)}</h3><small>${L.length} lantai, level ${Math.min(...L.map(f=>f.lvl))} sampai ${Math.max(...L.map(f=>f.lvl))}</small></div></div><p>${esc(d.story)}</p><div class="row">${btn('enter',d.id,r?`Lanjut ke lantai ${S.run.fl+1}`:'Masuk','go',S.run&&!r)}${r?btn('leave','','Tinggalkan'):''}</div></div>`:''}).join('')}</div></main>`},
+arena:()=>needMe()||`<main><h2>Exhibition</h2><p>Duel lepas dengan HP dan MP penuh. Kalah tidak mengurangi apa pun.</p><div class="list">${foes().filter(f=>f.arena).map(f=>`<div class="card"><div class="h">${sprite({...f,foe:1},1)}<div><h3>${esc(f.name)}</h3><small>${f.race} level ${f.lvl}${f.boss?', bos':''}<br>${job({...f,st:autoSt(f)})}</small></div></div>${btn('duel',f.id,'Tantang','go')}</div>`).join('')}</div></main>`,
+buat:()=>{if(!admin)return V.home();const c={...clean(F),foe:1};return`<main><h2>Mode penulis</h2><p>Lawan memakai aturan ras, senjata, dan elemen yang sama dengan pemain. Yang Anda simpan langsung tampil untuk semua pemain.</p><div class="two" style="margin-top:18px"><div class="stage">${sprite(c,1)}<div><span class="job">${job({...c,st:autoSt(c)})}</span><p>${autoSt(c).map((v,i)=>SN[i]+' '+v).join(', ')}</p></div></div><div>
+<label for="fname">Nama lawan</label><input id="fname" maxlength="28" value="${esc(F.name)}"><label for="frace">Ras</label><select id="frace">${opt(nm(RAS),F.race)}</select><label for="flvl">Level (1 sampai 40)</label><input id="flvl" type="number" min="1" max="40" value="${F.lvl}"><label>Aliran bertarung</label>${pick(F,'f')}<div class="row" style="margin-top:14px">${btn('fboss','',F.boss?'Bos: ya':'Bos: tidak',F.boss?'on':'')}${btn('farena','',F.arena?'Tampil di Exhibition: ya':'Tampil di Exhibition: tidak',F.arena?'on':'')}</div><div class="row" style="margin-top:8px">${btn('addfoe','',F.id?'Simpan perubahan':'Simpan lawan','go')}${F.id?btn('fnew','','Batal ubah'):''}</div><p role="status">${esc(msg)}</p>
+<label>Semua lawan</label>${foes().map(f=>`<p class="row">${esc(f.name)}, ${f.race} level ${f.lvl}${f.boss?', bos':''} ${btn('fedit',f.id,'Ubah')}${btn('delfoe',f.id,ask=='f'+f.id?'Yakin hapus?':'Hapus')}</p>`).join('')}</div></div>
+<div class="fam" style="margin-top:32px"><h2>Susun dungeon</h2><div class="two"><div><label for="gname">Nama dungeon</label><input id="gname" maxlength="40" value="${esc(G.name)}"><label for="gstory">Cerita singkat</label><textarea id="gstory" rows="3" maxlength="300">${esc(G.story)}</textarea></div><div><label for="gadd">Tambah lawan ke lantai berikutnya</label><select id="gadd"><option value="">Pilih lawan</option>${foes().map(f=>`<option value="${f.id}">${esc(f.name)}, level ${f.lvl}</option>`).join('')}</select><ol>${G.foes.map((id,i)=>`<li>${esc(foe(id)?.name)} ${btn('gdel',i,'Hapus')}</li>`).join('')}</ol><div class="row">${btn('adddung','',G.id?'Simpan perubahan':'Simpan dungeon','go')}${G.id?btn('gnew','','Batal ubah'):''}</div><p>${esc(msg)}</p></div></div>
+<label>Semua dungeon</label>${dungs().map(d=>`<p class="row">${esc(d.name)}, ${d.foes.length} lantai ${btn('gedit',d.id,'Ubah')}${btn('deldung',d.id,ask=='g'+d.id?'Yakin hapus?':'Hapus')}</p>`).join('')}</div>
+</main>`},
+ras:()=>{const card=r=>`<div class="card"><div class="h">${sprite({race:r.n})}<div><h3>${r.n}</h3><small>${r.t}${r.l?', turunan '+r.l:''}</small></div></div><p>${r.ket}</p>${r.c.map((v,i)=>`<div class="${SN[i]}"><small>${SN[i]} maks ${v}</small><div class="bar"><i style="width:${v/1.4}%"></i></div></div>`).join('')}</div>`,A=Object.values(RAS);const J=A.filter(r=>r.t=='Major');return`<main><h2>Buku ras</h2><p>Delapan ras Major adalah leluhur semua ras. Persilangan dua Major melahirkan ras Minor, dan empat pasangan istimewa melahirkan ras Primal. Pilih sebuah ras untuk membuat karakternya.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabel persilangan ras"><table class="mx"><thead><tr><th>Ras</th>${J.map(m=>`<th scope="col">${m.n}</th>`).join('')}</tr></thead><tbody>${J.map(a=>`<tr><th scope="row">${a.n}</th>${J.map(b=>{const x=a==b?a:A.find(r=>r.l==a.n+' × '+b.n||r.l==b.n+' × '+a.n);return`<td>${btn('pilih',x.n,x.n,x.t,locked(x.n))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${locked('Fairy')?'<p class="dim">Ras Primal terbuka setelah menamatkan satu dungeon.</p>':''}${['Major','Minor','Primal'].map(t=>`<section class="fam"><h2>${t}</h2><div class="list">${A.filter(r=>r.t==t).map(card).join('')}</div></section>`).join('')}</main>`},
+akun:()=>{const u=user,L=(id,t,x)=>`<label for="${id}">${t}</label><input id="${id}" ${x}>`,W2='style="max-width:520px"';
+ if(cloud=='mati'&&!fb)return`<main><h2>Akun</h2><p>Layanan login belum tersambung. Anda tetap bisa bermain, dan karakter tersimpan di browser ini.</p></main>`;
+ if(!u)return`<main ${W2}><h2>${daftar?'Daftar akun':'Masuk'}</h2><p>Akun ini sama dengan akun komentar di website. Dengan akun, karakter Anda tersimpan dan bisa dimainkan dari perangkat lain.</p><form id="fakun">${daftar?L('anama','Nama tampilan','maxlength="40" autocomplete="nickname" required'):''}${L('aemail','Email','type="email" autocomplete="email" required')}${L('asandi','Kata sandi',`type="password" minlength="6" autocomplete="${daftar?'new':'current'}-password" required`)}<p class="dim">Email hanya untuk verifikasi dan tidak ditampilkan. <a href="logika-positif.html#privasi" style="color:var(--ac)">Baca catatan privasi</a>.</p><div class="row"><button class="go" id="akirim">${daftar?'Daftar':'Masuk'}</button>${btn('daftar','',daftar?'Sudah punya akun':'Buat akun baru')}${daftar?'':btn('lupa','','Lupa kata sandi')}</div></form><p role="status" id="ast">${esc(msg)}</p></main>`;
+ if(!u.emailVerified)return`<main ${W2}><h2>Verifikasi email</h2><p>Kami mengirim tautan ke ${esc(u.email)}. Klik tautan itu, lalu tekan tombol di bawah. Periksa juga folder spam.</p><div class="row">${btn('cek','','Saya sudah verifikasi','go')}${btn('ulang','','Kirim ulang email')}${btn('keluar','','Keluar')}</div><p role="status" id="ast">${esc(msg)}</p></main>`;
+ return`<main ${W2}><h2>${esc(u.displayName||'Akun')}</h2><p>${{aktif:'Karakter Anda tersimpan di akun ini.',muat:'Memuat karakter dari akun…',gagal:'Penyimpanan online sedang tidak bisa dihubungi. Karakter tetap tersimpan di browser ini.'}[cloud]||''}</p><p>${S.ch.length} dari 6 karakter${admin?', masuk sebagai penulis':''}</p><div class="row">${cloud=='gagal'?btn('coba','','Coba lagi','go'):''}${btn('go','char','Lihat karakter')}${btn('keluar','','Keluar')}</div><p role="status" id="ast">${esc(msg)}</p></main>`},
+fight:()=>{const m=B.me,f=B.foe,c=me(),o=B.over,k=skills(m);return`<div class="hud">${[['me',m],['foe',f]].map(([w,x])=>`<div><b>${esc(x.name)}</b><br><small>${x.race} level ${x.lvl}, ${job(x)}</small><div class="bar STR"><i id="${w}hp"></i></div><small id="${w}t"></small>${w=='me'?`<div class="bar MANA"><i id="memp"></i></div>`:''}</div>`).join('')}</div>
+<div class="scene">${land(B.mode)}<div class="f me" id="fme">${sprite(m)}</div><div class="f foe" id="ffoe">${sprite({...f,foe:1},1)}</div></div>
+<main style="padding-top:16px">${o?`<h2>${o=='menang'?'Menang!':'Kalah'}</h2><p>${esc(B.end)}</p><div class="row">${B.next?btn('enter',B.did,'Lantai berikutnya','go'):''}${B.mode=='arena'?btn('duel',B.fid,'Tanding ulang','go'):''}${btn('go','char','Lihat karakter')}${btn('go',B.mode,B.mode=='arena'?'Kembali ke exhibition':'Kembali ke dungeon')}</div>`:`${B.mode=='dungeon'&&S.run?`<p>Lantai ${S.run.fl+1}</p>`:''}<div class="acts">${btn('act','attack',(m.role=='magic'?'Serangan sihir':'Serang')+'<small>pulihkan 7 MP</small>','go')}${k.map((s,i)=>btn('act','skill:'+i,s.n+`<small>${s.lv>m.lvl?'terbuka di level '+s.lv:s.mp+' MP, '+skTxt(s)}</small>`,'',s.lv>m.lvl||s.mp>m.mp)).join('')}${btn('act','guard','Bertahan<small>kurangi damage, pulihkan 12 MP</small>')}${btn('act','item:hp',`Ramuan HP<small>punya ${c.it.hp}</small>`,'',!c.it.hp)}${btn('act','item:mp',`Ramuan MP<small>punya ${c.it.mp}</small>`,'',!c.it.mp)}${btn('flee','','Mundur<small>'+(B.mode=='arena'?'akhiri duel':'keluar dari dungeon')+'</small>')}</div>`}<div id="log" role="log" tabindex="0" aria-label="Catatan pertarungan">${B.log.map(t=>`<div>${esc(t)}</div>`).join('')}</div></main>`}};
+const status=()=>{if(S.v=='akun')render()};let daftar=false;
+const needMe=()=>me()?'':`<main><h2>Belum ada karakter</h2><p>Buat karakter dulu untuk mulai bertarung.</p>${btn('go','new','Buat karakter','go')}</main>`;
+function bars(e){for(const w of['me','foe']){const x=B[w],[hp,mp,sh,s]=e?e[w]:[x.hp,x.mp,x.sh,x.s];$(`#${w}hp`).style.width=hp/x.max*100+'%';$(`#${w}t`).textContent=`HP ${hp} / ${x.max}${w=='me'?`, MP ${mp}`:''}${sh>0?`, perisai ${sh}`:''}${Object.keys(s).filter(k=>k!='kebal').map(k=>', '+k).join('')}`;if(w=='me')$('#memp').style.width=mp/x.mmax*100+'%';$('#f'+w).classList.toggle('dead',hp<=0)}}
+function render(top){const a=document.activeElement,key=a?.dataset?.a&&[a.dataset.a,a.dataset.v],id=a?.id;
+ const cur=S.v=='fight'?B?.mode:S.v=='new'?'char':S.v;$('#nav').innerHTML='<b>Endless War</b>'+MENU.filter(m=>m[0]!='buat'||admin).map(([k,n])=>`<button type="button" data-a="go" data-v="${k}"${cur==k?' aria-current="page"':''}>${k=='akun'?(user?esc(user.displayName||'Akun'):'Masuk'):n}</button>`).join('')+'<a href="endless-war.html">Cerita Endless War</a><a href="index.html">Situs Diaz Hardika</a>';
+ {const n=$('#nav'),x=n.querySelector('[aria-current]');if(x)n.scrollLeft=x.offsetLeft-n.offsetLeft-80}
+ if(S.v=='fight'&&!B)S.v='home';app.innerHTML=V[S.v]();if(S.v=='fight'){bars();const l=$('#log');l.scrollTop=l.scrollHeight}
+ if(top)scrollTo(0,0);const f=key?[...document.querySelectorAll('[data-a]')].find(b=>b.dataset.a==key[0]&&b.dataset.v==key[1]):id?document.getElementById(id):null;f?.focus({preventScroll:true});save()}
+function start(f,mode,did){const c=me();B={me:fighter(c),foe:fighter(f,1),mode,fid:f.id,did,n:0,log:[`${f.name} menghadang!`]};if(mode=='dungeon'&&S.run.hp){B.me.hp=Math.min(B.me.max,S.run.hp);B.me.mp=Math.min(B.me.mmax,S.run.mp)}S.v='fight';render(1)}
+function finish(){const c=me(),f=B.foe,x=RAS[c.race].fx,win=B.over=='menang';
+ if(!win){B.end=B.mode=='arena'?'Latih status Anda, lalu coba lagi.':'Anda terlempar keluar dari dungeon. EXP dan emas dari lantai sebelumnya tetap tersimpan.';if(B.mode=='dungeon')S.run=null;return}
+ const k=B.mode=='arena'?.6:1,xp=Math.round((34+f.lvl*15)*(f.boss?2.4:1)*k*(1+(x.exp||0))),g=Math.round((12+f.lvl*5)*(f.boss?2.5:1)*k*(1+(x.gold||0)));c.gold+=g;B.end=`Mendapat ${xp} EXP dan ${g} emas.`;
+ const L=c.lvl;if(c.lvl<ATUR.levelMaks)c.xp+=xp;while(c.lvl<ATUR.levelMaks&&c.xp>=need(c.lvl)){c.xp-=need(c.lvl);c.lvl++;c.pts+=ATUR.poinPerLevel}if(c.lvl>=ATUR.levelMaks)c.xp=0;
+ if(c.lvl>L)B.end+=` Naik ke level ${c.lvl}! Bagikan ${c.pts} poin di halaman karakter.`;
+ if(B.mode=='dungeon'){const d=dung(B.did);if(!d||!S.run){S.run=null;return}S.run.fl++;if(S.run.fl>=d.foes.filter(foe).length){S.run=null;B.end+=` ${d.name} ditamatkan!`;if(!S.primal){S.primal=true;B.end+=' Ras Primal kini terbuka.'}}else{const mx=maxHP(c.st,c.lvl),mm=maxMP(c.st);S.run.hp=Math.min(mx,Math.round(B.me.hp+mx*(.18+(x.makan||0))));S.run.mp=Math.min(mm,Math.round(B.me.mp+mm*.3));B.next=true}}}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function play(v){if(busy||B.over)return;busy=true;const[k,i]=v.split(':'),b=B;if(k=='item')me().it[i]--;
+ const ev=round(b,{k,i:k=='skill'?+i:i});if(b.over)finish();save();
+ document.querySelectorAll('.acts button').forEach(x=>x.disabled=true);
+ for(const e of ev){b.log.push(e.t);if(S.v!='fight'||B!=b)continue;$('#log').insertAdjacentHTML('beforeend',`<div>${esc(e.t)}</div>`);$('#log').scrollTop=1e6;bars(e);
+  for(const[w,c]of[[e.by,'lunge'],[e.pop&&e.by&&e.on,'hit']])if(w){const x=$('#f'+w);x.classList.remove('lunge','hit');void x.offsetWidth;x.classList.add(c)}
+  if(e.pop){const p=document.createElement('span');p.className='pop';p.textContent=e.pop;$('#f'+e.on).append(p);setTimeout(()=>p.remove(),900)}
+  await wait(e.pop?480:260)}
+ busy=false;if(S.v=='fight'&&B==b)render()}
+/* ================= AKSI ================= */
+const addPt=(c,i,n)=>{n=Math.min(n,c.pts,RAS[c.race].c[i]-c.st[i]);c.st[i]+=n;c.pts-=n};
+const setRace=r=>{C.race=r;C.st=awal(r);C.pts=ATUR.poinAwal};
+const any=o=>o[Math.floor(Math.random()*o.length)],nid=()=>'u'+Date.now().toString(36);
+const A={go(v){if(v=='char'&&!me())v='new';if(v=='new'&&S.v!='new')C=C0();S.v=v;msg='';render(1)},race(v){if(!locked(v))setRace(v);render()},
+ pilih(v){C=C0();setRace(v);S.v='new';msg='';render(1)},
+ crole(v){C.role=v;render()},cw(v){C.w=v;render()},ce(v){C.e=v;render()},frole(v){F.role=v;render()},fw(v){F.w=v;render()},fe(v){F.e=v;render()},
+ urole(v){const c=me();c.role=v;c.w=c.w||'pedang';c.e=c.e||'api';render()},uw(v){me().w=v;render()},ue(v){me().e=v;render()},
+ new1(v){addPt(C,+v,1);render()},new5(v){addPt(C,+v,5);render()},sub(v){if(C.st[v]>awal(C.race)[v]){C.st[v]--;C.pts++}render()},up1(v){addPt(me(),+v,1);render()},up5(v){addPt(me(),+v,5);render()},
+ acak(){setRace(any(Object.keys(RAS).filter(r=>!locked(r))));C.role=any(Object.keys(ROLE));C.w=any(Object.keys(SENJATA));C.e=any(Object.keys(ELEMEN));C.st=autoSt({...clean(C),lvl:1});C.pts=0;render()},
+ create(){if(!C.name.trim()){msg='Isi nama karakter dulu.';render();$('#cname').focus();return}if(S.ch.length>=6){msg='Maksimal 6 karakter.';return render()}S.ch.push({...clone(C),name:C.name.trim(),lvl:1,xp:0,gold:60,it:{hp:3,mp:2}});S.a=S.ch.length-1;S.run=null;B=null;C=C0();A.go('dungeon')},
+ sel(v){if(+v!=S.a){S.a=+v;S.run=null;B=null}ask='';render()},reset(){const c=me();c.st=awal(c.race);c.pts=ATUR.poinAwal+(c.lvl-1)*ATUR.poinPerLevel;render()},
+ buy(v){const c=me(),p=v=='hp'?25:20;if(c.gold>=p){c.gold-=p;c.it[v]++}render()},
+ del(){if(ask!='del'){ask='del';return render()}ask='';S.ch.splice(S.a,1);S.a=0;S.run=null;B=null;S.v=me()?'char':'new';render(1)},
+ enter(v){const d=dung(v);if(!d)return A.go('dungeon');if(!S.run)S.run={id:v,fl:0};const L=d.foes.map(foe).filter(Boolean);start(L[S.run.fl]||L[0],'dungeon',v)},leave(){S.run=null;render()},duel(v){start(foe(v),'arena')},
+ act:play,flee(){if(busy)return;const m=B.mode;if(m=='dungeon')S.run=null;B=null;A.go(m)},
+ fboss(){F.boss=!F.boss;render()},farena(){F.arena=!F.arena;render()},fnew(){F=F0();msg='';render()},fedit(v){const f=foe(v);if(!f)return;F={...F0(),arena:false,...f,w:f.w||'pedang',e:f.e||'api'};msg='';render(1)},
+ async addfoe(){if(!F.name.trim()){msg='Isi nama lawan dulu.';return render()}const f={...clean(F),name:F.name.trim(),id:F.id||nid()},n=clone(W);n.foes=n.foes.filter(x=>x.id!=f.id);n.foes.push(f);if(await terbit(n)){msg=`${f.name} tersimpan.`;F=F0()}render()},
+ async delfoe(v){if(ask!='f'+v){ask='f'+v;return render()}ask='';if(dungs().some(d=>d.foes.length&&d.foes.every(x=>x==v))){msg='Lawan ini satu-satunya isi sebuah dungeon. Ubah dungeon itu dulu.';return render()}const n=clone(W);for(const d of dungs())if(d.foes.includes(v)){n.dungs=n.dungs.filter(x=>x.id!=d.id);n.dungs.push({...d,foes:d.foes.filter(x=>x!=v)})}n.foes=n.foes.filter(x=>x.id!=v);if(LAWAN.some(x=>x.id==v)&&!n.off.includes(v))n.off.push(v);if(await terbit(n)){msg='Lawan dihapus.';if(F.id==v)F=F0();G.foes=G.foes.filter(x=>x!=v)}render()},
+ gdel(v){G.foes.splice(+v,1);render()},gnew(){G={name:'',story:'',foes:[]};render()},gedit(v){G=clone(dung(v));render();$('#gname').scrollIntoView({block:'center'})},
+ async adddung(){if(!G.name.trim()||!G.foes.length){msg='Dungeon butuh nama dan minimal satu lawan.';return render()}const d={id:G.id||nid(),name:G.name.trim(),story:G.story.trim(),foes:[...G.foes]},n=clone(W);n.dungs=n.dungs.filter(x=>x.id!=d.id);n.dungs.push(d);if(await terbit(n)){msg=`Dungeon ${d.name} tersimpan.`;G={name:'',story:'',foes:[]}}render()},
+ async deldung(v){if(ask!='g'+v){ask='g'+v;return render()}ask='';const n=clone(W);n.dungs=n.dungs.filter(x=>x.id!=v);if(DUNGEON.some(x=>x.id==v)&&!n.off.includes(v))n.off.push(v);if(await terbit(n)){msg='Dungeon dihapus.';if(G.id==v)G={name:'',story:'',foes:[]}}render()},
+ daftar(){daftar=!daftar;msg='';render()},async keluar(){await kirim();await fb.au.signOut(fb.auth)},coba(){masuk(user)},
+ async lupa(){const e=$('#aemail').value.trim();if(!e){$('#ast').textContent='Isi email dulu, lalu tekan Lupa kata sandi.';return}try{await fb.au.sendPasswordResetEmail(fb.auth,e);$('#ast').textContent='Jika email itu terdaftar, tautan untuk mengganti kata sandi sudah dikirim.'}catch(x){$('#ast').textContent=galat(x)}},
+ async cek(){try{await fb.auth.currentUser.reload();await fb.auth.currentUser.getIdToken(true);if(fb.auth.currentUser.emailVerified){msg='';masuk(fb.auth.currentUser)}else{msg='Email belum terverifikasi.';render()}}catch(x){msg=galat(x);render()}},
+ async ulang(){try{await fb.au.sendEmailVerification(fb.auth.currentUser);msg='Email verifikasi dikirim ulang.'}catch(x){msg=galat(x)}render()}};
+/* ================= FIREBASE ================= */
+const FB={apiKey:"AIzaSyCeFURXeByDgD4Ei2LNElAPpbsY29So3xo",authDomain:"logikapositif-871c7.firebaseapp.com",projectId:"logikapositif-871c7",appId:"1:15150768014:web:7438da241ce4ea02850edf"},ADMIN_UID="1Kbncm2ZPDRl96eEPh54neI7VPE2",SDK="https://www.gstatic.com/firebasejs/10.12.2/";
+const galat=x=>({'auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Email atau kata sandi salah.','auth/invalid-email':'Format email tidak valid.','auth/email-already-in-use':'Email ini sudah terdaftar. Silakan masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/too-many-requests':'Terlalu banyak percobaan. Tunggu beberapa menit.','auth/network-request-failed':'Koneksi terputus. Coba lagi.','permission-denied':'Akses ditolak. Periksa aturan Firestore.'}[x?.code]||'Gagal: '+(x?.code||x?.message||'tidak diketahui'));
+const dunia=d=>{const id=x=>/^\w{1,40}$/.test(x),A=v=>Array.isArray(v)?v:[];return{foes:A(d?.foes).filter(f=>f&&id(f.id)&&RAS[f.race]&&ROLE[f.role]&&(f.role=='magic'||SENJATA[f.w])&&(f.role=='weapon'||ELEMEN[f.e])&&f.lvl>=1&&f.lvl<=40).map(f=>({...f,name:String(f.name),lvl:Math.round(f.lvl)})),dungs:A(d?.dungs).filter(g=>g&&id(g.id)&&Array.isArray(g.foes)).map(g=>({id:g.id,name:String(g.name),story:String(g.story||''),foes:g.foes.filter(id)})),off:A(d?.off).filter(id)}};
+async function terbit(n){try{await fb.fs.setDoc(fb.fs.doc(fb.db,'captions','endless-war-game'),{data:JSON.stringify(n)});W=n;return true}catch(x){msg='Belum tersimpan. '+galat(x);return false}}
+const ganti=d=>{pakai(d);B=null;ask='';if(['fight','new'].includes(S.v))S.v=me()?'char':'home'};
+async function masuk(u){user=u;admin=!!(u&&u.emailVerified&&u.uid==ADMIN_UID);clearTimeout(timer);timer=0;sent='';
+ if(!u||!u.emailVerified){cloud='mati';if(uid){uid='';try{localStorage.removeItem(KEY+':akun')}catch{}ganti(baca(''))}if(!u&&S.v=='buat')S.v='home';return render()}
+ if(uid!=u.uid){uid=u.uid;ganti(baca(uid))}try{localStorage.setItem(KEY+':akun',uid)}catch{}cloud='muat';render();
+ try{const d=await fb.fs.getDoc(fb.fs.doc(fb.db,'gameSaves',u.uid));if(uid!=u.uid)return;let awan=null;if(d.exists())try{const x=JSON.parse(d.data().data);awan={...bersih(x),t:+x.t||0}}catch{}
+  cloud='aktif';seen=Date.now();if(awan&&awan.t>T)ganti(awan);if(awan&&awan.t==T)sent=isi();
+  const g=baca('');if(g.ch.length&&S.ch.length<6){const n=g.ch.slice(0,6-S.ch.length);S.ch.push(...n);S.primal=S.primal||g.primal;g.ch=g.ch.slice(n.length);g.a=0;g.run=null;try{localStorage.setItem(kunci(''),JSON.stringify(g))}catch{}msg=`${n.length} karakter dari browser ini dipindahkan ke akun Anda.`}
+ }catch(x){if(uid!=u.uid)return;console.warn(x);cloud='gagal'}render()}
+async function sambung(){try{const[a,au,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(SDK+`firebase-${n}.js`)));const app=a.initializeApp(FB);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+ fs.onSnapshot(fs.doc(fb.db,'captions','endless-war-game'),d=>{if(d.metadata?.hasPendingWrites)return;try{W=dunia(d.exists()?JSON.parse(d.data().data):{})}catch{return}if(['dungeon','arena'].includes(S.v))render()},x=>console.warn(x));
+ au.onAuthStateChanged(fb.auth,masuk)}catch(x){console.warn(x);fb=null;render()}}
+document.addEventListener('submit',async e=>{if(e.target.id!='fakun')return;e.preventDefault();const em=$('#aemail').value.trim(),pw=$('#asandi').value,b=$('#akirim');b.disabled=true;$('#ast').textContent='Memproses…';
+ try{if(daftar){const n=$('#anama').value.trim();const c=await fb.au.createUserWithEmailAndPassword(fb.auth,em,pw);await fb.au.updateProfile(c.user,{displayName:n});await fb.au.sendEmailVerification(c.user);daftar=false;msg='';render()}else{msg='';await fb.au.signInWithEmailAndPassword(fb.auth,em,pw)}}catch(x){if($('#ast'))$('#ast').textContent=galat(x);b.disabled=false}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)kirim();else if(cloud=='aktif'&&rekam==sent&&S.v!='fight'&&S.v!='new'&&S.v!='buat'&&Date.now()-seen>6e4)masuk(user)});addEventListener('pagehide',()=>{kirim()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){if(!['del','delfoe','deldung'].includes(b.dataset.a))ask='';A[b.dataset.a]?.(b.dataset.v,b)}});
+document.addEventListener('input',e=>{const{id,value:v}=e.target;if(id=='cname')C.name=v;if(id=='fname')F.name=v;if(id=='gname')G.name=v;if(id=='gstory')G.story=v});
+document.addEventListener('change',e=>{const{id,value:v}=e.target;if(id=='frace'){F.race=v;render()}if(id=='flvl'){F.lvl=Math.max(1,Math.min(40,Math.round(+v)||1));render()}if(id=='gadd'&&v){G.foes.push(v);render()}});
+try{uid=localStorage.getItem(KEY+':akun')||''}catch{}
+pakai(baca(uid));if(S.ch.length)S.v='char';render();sambung();
+}
+</script></body></html>
